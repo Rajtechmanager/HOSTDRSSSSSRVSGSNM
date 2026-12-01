@@ -31806,12 +31806,49 @@ html.r2-has-anime .r2sets{display:grid}
           });
         }
         /* text/plain = no CORS pre-flight round trip (faster); the Worker reads the body as JSON anyway */
+        /* FIX: once the payment is confirmed, always remove Cashfree's own pop-up (its spinner stayed on top of the Thank-you page) */
+        function cfDismiss() {
+          try {
+            var fr = document.querySelectorAll("iframe");
+            for (var i = 0; i < fr.length; i++) {
+              var f = fr[i], src = String(f.src || f.getAttribute("src") || ""), nm = String(f.name || "") + String(f.id || "") + String(f.className || "");
+              if (/cashfree/i.test(src) || /cashfree|cf[-_]?(modal|checkout|frame)/i.test(nm)) {
+                var t = f, w = f;
+                while (t.parentElement && t.parentElement !== document.body && t.parentElement !== document.documentElement) {
+                  t = t.parentElement;
+                  var pos = "";
+                  try { pos = getComputedStyle(t).position; } catch (e) {}
+                  if (pos === "fixed" || pos === "absolute") w = t;
+                }
+                (w.parentElement ? w : f).remove();
+              }
+            }
+            var ov = document.querySelectorAll('[id*="cashfree" i],[class*="cashfree" i],[id^="cf-" i],[class^="cf-" i]');
+            for (var k = 0; k < ov.length; k++) {
+              var el = ov[k];
+              if (el.id === "czPayNote" || el === document.body || el === document.documentElement) continue;
+              var cs = null;
+              try { cs = getComputedStyle(el); } catch (e) {}
+              if (cs && cs.position === "fixed") el.remove();
+            }
+            document.documentElement.style.overflow = "";
+            document.body.style.overflow = "";
+          } catch (e) {}
+        }
         async function cfPost(path, body) {
-          var r = await fetch(CF_API + "/" + path, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify(body),
-          });
+          var ctl = typeof AbortController !== "undefined" ? new AbortController() : null,
+            tmo = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 30000) : 0;
+          var r;
+          try {
+            r = await fetch(CF_API + "/" + path, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify(body),
+              signal: ctl ? ctl.signal : undefined,
+            });
+          } finally {
+            if (tmo) clearTimeout(tmo);
+          }
           var j = {};
           try {
             j = await r.json();
@@ -32029,8 +32066,10 @@ html.r2-has-anime .r2sets{display:grid}
             }
             poll.stop();
             b.textContent = "Confirming payment\u2026";
+            if (res && res.poll) cfDismiss(); /* poll found the payment first: Cashfree's window is still open, close it */
             /* even if the window was closed / returned an error, check with the server: the customer may have paid in the UPI app */
             var v = await cfPost("cashfreeVerify", { order_id: o.order_id });
+            if (v.paid) cfDismiss();
             if (!v.paid) {
               er.textContent =
                 res && res.error && res.error.message
@@ -32050,6 +32089,7 @@ html.r2-has-anime .r2sets{display:grid}
               bg: true,
             });
             /* payment is confirmed: Thank-you page NOW, the order keeps saving in the background */
+            cfDismiss();
             close();
             showThanks(made, dlv);
             pendClear();
@@ -32122,6 +32162,7 @@ html.r2-has-anime .r2sets{display:grid}
             if (r && r.paid && r.ok && r.orders && r.orders.length) {
               clear();
               hideNote();
+              cfDismiss();
               showThanks(r.orders, r.dl || {});
               return;
             }
