@@ -19,6 +19,7 @@
       crossorigin
     />
     <link rel="preconnect" href="https://stickers.customiza.in" crossorigin />
+    <link rel="preconnect" href="https://api.customiza.in" crossorigin />
     <link rel="preload" as="image" href="https://stickers.customiza.in/assets/Celebrity%20%C3%97%20Design%20Customised%20Edition%20Poster.png" fetchpriority="high" />
     <link rel="dns-prefetch" href="https://stickers.customiza.in" />
     <link rel="preload" as="image" href="https://stickers.customiza.in/t/000055.webp" fetchpriority="high" crossorigin />
@@ -182,13 +183,40 @@
              Firestore (slow from some phones) only refreshes it afterwards. */
           var NR4 = window.__R4,
             NRH = window.__RH;
-          var HF = fetch("home.json", { cache: "no-cache" })
-            .then(function (r) {
-              if (!r.ok) throw 0;
-              return r.json();
-            })
+          function hjNet() {
+            return fetch("home.json", { cache: "no-cache" })
+              .then(function (r) {
+                if (!r.ok) throw 0;
+                return r.text();
+              })
+              .then(function (t) {
+                try { if (t.length < 1500000) localStorage.setItem("cz_home1", t); } catch (e) {}
+                return JSON.parse(t);
+              });
+          }
+          /* SPEED: a returning visitor gets the last saved home.json at once (no network wait); the fresh copy is saved for the next visit */
+          var HP = null;
+          try {
+            var hc = localStorage.getItem("cz_home1");
+            if (hc) { HP = Promise.resolve(JSON.parse(hc)); hjNet().catch(function () {}); }
+          } catch (e) { HP = null; }
+          var HF = (HP || hjNet())
             .then(function (h) {
               window.__IMGC = h.imgs || {};
+              /* start downloading the first photos right now (banners first) */
+              try {
+                var seenU = {}, nU = 0, hd = document.head;
+                h.docs.forEach(function (d) {
+                  if (nU >= 8) return;
+                  var c = (h.imgs && h.imgs[d.id]) || d.f || {}, u = c.img;
+                  if (typeof u !== "string" || !/^https:\/\//.test(u) || seenU[u]) return;
+                  seenU[u] = 1; nU++;
+                  var l = document.createElement("link");
+                  l.rel = "preload"; l.as = "image"; l.href = u;
+                  if (nU <= 3) l.setAttribute("fetchpriority", "high");
+                  hd.appendChild(l);
+                });
+              } catch (e) {}
               return h.docs.map(function (d) {
                 return {
                   id: d.id,
@@ -249,18 +277,28 @@
           PUBU = "https://stickers.customiza.in/";
         function mp(fresh) {
           if (fresh) MAPP = null;
-          return (
-            MAPP ||
-            (MAPP = fetch(API + "/media-map", { cache: "no-store" })
-              .then(function (r) {
-                if (!r.ok) throw 0;
-                return r.json();
-              })
-              .catch(function () {
-                MAPP = null;
-                return {};
-              }))
-          );
+          if (MAPP) return MAPP;
+          var C = null;
+          if (!fresh) try { C = JSON.parse(localStorage.getItem("cz_mm1") || "null"); } catch (e) { C = null; }
+          var net = fetch(API + "/media-map", { cache: "no-store" })
+            .then(function (r) {
+              if (!r.ok) throw 0;
+              return r.json();
+            })
+            .then(function (j) {
+              try { var t = JSON.stringify(j); if (t.length < 2000000) localStorage.setItem("cz_mm1", t); } catch (e) {}
+              return j;
+            });
+          /* SPEED: saved map answers at once; the fresh one replaces it as soon as it arrives. A missing id still triggers a fresh fetch (see __imgp). */
+          if (C && typeof C === "object" && !fresh) {
+            MAPP = Promise.resolve(C);
+            net.then(function (j) { MAPP = Promise.resolve(j); }).catch(function () {});
+            return MAPP;
+          }
+          return (MAPP = net.catch(function () {
+            MAPP = null;
+            return {};
+          }));
         }
         function pick(M, id, iv) {
           var e = M[id];
@@ -7312,7 +7350,7 @@ html.r2-has-anime .r2sets{display:grid}
       m.appendChild(v);
     }
     if (it.image) {
-      img = el("img", "trs-e"); img.alt = ""; img.decoding = "async"; img.loading = "lazy"; img.src = url(it.image);
+      img = el("img", "trs-e"); img.alt = ""; img.decoding = "async"; img.loading = cards.length < 4 ? "eager" : "lazy"; if (cards.length < 2) img.fetchPriority = "high"; img.src = url(it.image);
       m.appendChild(img);
     }
     if (!v) m.classList.add("end"); /* no video (or reduced motion): the image is simply shown */
@@ -7406,13 +7444,15 @@ html.r2-has-anime .r2sets{display:grid}
     io.observe(wrap);
   }
 
+  var built = false;
   function build(items) {
     items = (items || []).filter(function (it) { return it && it.on !== false && it.png && (it.video || it.image); }).slice(0, 20);
     if (!items.length) { drop(); return; } /* nothing added in the admin portal: the section stays hidden */
+    if (built) cards.length = 0;
     row.innerHTML = ""; row.removeAttribute("aria-busy"); sec.classList.remove("trs-load"); /* swap the loading placeholder for the real cards */
     items.forEach(function (it) { var k = makeCard(it); cards.push(k); row.appendChild(k.node); });
     sec.hidden = false; upd();
-    autoScroll(); swipeHint();
+    if (!built) { autoScroll(); swipeHint(); }
     /* download the PNGs quietly in the background (first cards first) so "Try now" is instant */
     (function () {
       var i = 0;
@@ -7425,15 +7465,24 @@ html.r2-has-anime .r2sets{display:grid}
       var playIo = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target._k.show(e.isIntersecting && e.intersectionRatio >= 0.6); }); }, { threshold: [0, 0.6] });
       cards.forEach(function (k) { k.media._k = k; nearIo.observe(k.media); playIo.observe(k.media); });
     } else cards.forEach(function (k) { k.show(true); });
-    document.addEventListener("visibilitychange", function () { cards.forEach(function (k) { if (document.hidden) k.pause(); else k.resume(); }); });
+    if (!built) document.addEventListener("visibilitychange", function () { cards.forEach(function (k) { if (document.hidden) k.pause(); else k.resume(); }); });
+    built = true;
   }
 
   function start() {
     if (started) return; started = true;
-    fetch(LIST + "?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
+    var C = null;
+    try { C = JSON.parse(localStorage.getItem("cz_trs1") || "null"); } catch (e) { C = null; }
+    var net = fetch(LIST + "?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (j) { build(j && j.items); })
-      .catch(drop);
+      .then(function (j) { try { localStorage.setItem("cz_trs1", JSON.stringify(j)); } catch (e) {} return j; });
+    if (C && C.items && C.items.length) {
+      /* SPEED: cards appear instantly from the saved list; if the admin changed the list, the row is redrawn once the fresh copy arrives */
+      build(C.items);
+      net.then(function (j) {
+        if (JSON.stringify((j && j.items) || []) !== JSON.stringify(C.items)) build(j && j.items);
+      }).catch(function () {});
+    } else net.then(function (j) { build(j && j.items); }).catch(drop);
   }
   /* nothing to show (empty list / network error): remove the loading placeholder completely */
   function drop() { sec.classList.remove("trs-load"); sec.hidden = true; }
