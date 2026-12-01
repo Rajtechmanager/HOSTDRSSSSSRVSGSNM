@@ -49621,6 +49621,14 @@ html body #nameSec#nameSec .pv .pzs .chip.on{
         return true;
       } }
   ];
+  /* CHECKOUT FIX: checkout has 3 screens (Coupon/Summary -> Address -> Payment). Each one needs its own history step,
+     otherwise phone Back runs out of steps after the first press and leaves the website. */
+  function coIdx() {
+    var sp = $("coSteps"), a = sp ? sp.children : [], i;
+    for (i = 0; i < a.length; i++) { if (a[i].classList && a[i].classList.contains("on")) return i; }
+    return 0;
+  }
+  function coOpen() { var o = $("coM"); return !!(o && !o.hidden && o.querySelector(".coBk")); }
   function topLayer() {
     for (var i = 0; i < LAYERS.length; i++) { try { if (LAYERS[i].on()) return LAYERS[i]; } catch (e) {} }
     return null;
@@ -49629,6 +49637,7 @@ html body #nameSec#nameSec .pv .pzs .chip.on{
     var a = [], i, s = $("nameSec");
     for (i = 0; i < LAYERS.length; i++) { try { if (LAYERS[i].on()) a.push(LAYERS[i].n); } catch (e) {} }
     a.push(s && s.dataset ? s.dataset.wz || "" : "");
+    if (coOpen()) a.push("co" + coIdx());
     return a.join("|");
   }
 
@@ -49654,6 +49663,7 @@ html body #nameSec#nameSec .pv .pzs .chip.on{
       if (LAYERS[i].n === "step" || LAYERS[i].n === "studio") continue;
       try { if (LAYERS[i].on()) n++; } catch (e) {}
     }
+    if (coOpen()) n += coIdx();   /* Address = 2 steps deep, Payment = 3 steps deep */
     return n;
   }
   function reconcile() {
@@ -49670,6 +49680,21 @@ html body #nameSec#nameSec .pv .pzs .chip.on{
       else E = isStep(H.state) ? (H.state.d | 0) : 0;
     }
   }
+  function fwd() {                                          /* called straight after a tap: add at most one step */
+    if (pendingSelf() || ownedOpen() || giveUp) return;
+    var T = target();
+    if (E < T) { E++; try { H.pushState({ cbkStep: 1, d: E }, "", location.href); } catch (e) { E--; } }
+    lastT = T;
+    sched(150);
+  }
+  D.addEventListener("click", function () { setTimeout(fwd, 0); setTimeout(fwd, 80); }, false);
+  (function wrapCo() {                                       /* Buy now opens checkout after an async step: add its step immediately */
+    var f = W.openCheckout;
+    if (typeof f !== "function") { setTimeout(wrapCo, 500); return; }
+    if (f.__bn) return;
+    var g = function () { var r = f.apply(this, arguments); setTimeout(fwd, 0); return r; };
+    g.__bn = true; W.openCheckout = g;
+  })();
   function sched(ms) {
     if (tm) return;
     tm = setTimeout(function () { tm = 0; reconcile(); }, ms == null ? 60 : ms);
