@@ -8368,32 +8368,29 @@ html.r2-has-anime .r2sets{display:grid}
       <div class="mbox">
         <button class="x" id="authX" type="button" aria-label="Close">×</button>
         <h3 id="authT">Log in</h3>
-        <p class="mut" id="authS" style="font-size: 14px; margin: 0"></p>
+        <p class="mut" id="authS"></p>
         <div id="nmW" hidden>
-          <label>Full name</label><input id="an" autocomplete="name" />
+          <label for="an">Full name</label><input id="an" autocomplete="name" />
         </div>
-        <label>Email</label><input id="ae" type="email" autocomplete="email" />
-        <label>Password</label
-        ><input id="ap" type="password" autocomplete="current-password" />
-        <div style="height: 14px"></div>
-        <button class="btn" id="aGo" type="button" style="width: 100%">
-          Log in
-        </button>
-        <button
-          class="btn g"
-          id="aG"
-          type="button"
-          style="width: 100%; margin-top: 8px"
-        >
+        <label for="ae">Email</label
+        ><input id="ae" type="email" autocomplete="email" inputmode="email" />
+        <div class="aRow">
+          <label for="ap">Password</label>
+          <button class="lnk" id="aFg" type="button">Forgot password?</button>
+        </div>
+        <input id="ap" type="password" autocomplete="current-password" />
+        <button class="btn" id="aGo" type="button">Log in</button>
+        <p class="mut" id="aMsg" role="status" aria-live="polite"></p>
+        <div class="aOr"><span>or</span></div>
+        <button class="btn g" id="aG" type="button">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
           Continue with Google
         </button>
-        <p style="margin: 14px 0 0">
+        <div class="aNew">
           <button class="lnk" id="aSw" type="button">
             New here? Create an account
           </button>
-          · <button class="lnk" id="aFg" type="button">Forgot password?</button>
-        </p>
-        <p class="mut" id="aMsg" style="font-size: 14px; margin: 10px 0 0"></p>
+        </div>
       </div>
     </div>
     <div id="picM" class="modal" hidden>
@@ -50141,6 +50138,226 @@ html body #nameSec#nameSec .pv .pzs .chip.on{
 .thxTot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:12px;border-top:1px dashed var(--line);font-weight:800}
 .thxTot b{font-size:20px}
 .thxAd{font-size:14px;line-height:1.55}
+</style>
+<style id="auth-header-ui-polish">
+/* ===== DESIGN ONLY: (1) header never pushes "Log out" off the screen, (2) clearer login window ===== */
+
+/* ---------- 1. HEADER ---------- */
+/* "Log out" is 2 letters longer than "Log in", and the cart badge adds more, so on a phone the row ran past the
+   right edge and the last button was cut off. Tighter spacing makes it fit on one row; if a very narrow phone
+   still can't fit it, the buttons drop to their own row instead of being cut off. */
+@media (max-width: 760px) {
+  html body header {
+    position: relative;
+    z-index: 8;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 6px;
+    row-gap: 4px;
+    padding: 6px 3vw;
+  }
+  html body header .logo { flex: 0 0 auto; }
+  html body header .hb {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 0;
+    gap: 2px;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+  html body header .hb .btn.sm {
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 0 8px;
+    font-size: 12px;
+    letter-spacing: .03em;
+    white-space: nowrap;
+  }
+  html body header #authBtn { margin-left: 4px; padding: 0 12px; }
+}
+@media (max-width: 420px) {
+  html body header .hb .btn.sm { padding: 0 6px; font-size: 11px; letter-spacing: .02em; }
+  html body header #authBtn { margin-left: 3px; padding: 0 10px; }
+  html body header .hb .cartN { margin-left: 4px; }
+}
+@media (max-width: 350px) {
+  html body header .hb .btn.sm { padding: 0 5px; font-size: 10.5px; letter-spacing: .01em; }
+  html body header #authBtn { padding: 0 8px; }
+}
+
+/* ---------- 2. LOGIN WINDOW ---------- */
+#authM .mbox {
+  max-width: 400px;
+  padding: 30px 24px 24px;
+  border-radius: 0;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .22);
+}
+#authM .x {
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  line-height: 1;
+}
+#authM h3 {
+  margin: 0 44px 20px 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+}
+#authM #authS {
+  margin: -12px 0 20px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mut);
+}
+#authM #authS:empty { display: none; }
+
+#authM label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-transform: none;
+  color: var(--fg);
+}
+#authM #nmW label,
+#authM label[for="ae"] { margin-top: 0; }
+#authM #nmW { margin-bottom: 14px; }
+#authM label[for="ae"] + input { margin-bottom: 14px; }
+
+#authM input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  font-size: 16px;           /* 16px stops phones zooming in on tap */
+  border: 1px solid #c9c9c9;
+  border-radius: 0;
+  background: #fff;
+  color: #111;
+  box-sizing: border-box;
+}
+#authM input:focus {
+  outline: 2px solid #111;
+  outline-offset: 0;
+  border-color: #111;
+}
+
+/* "Forgot password?" sits right above the password box, where people look for it */
+#authM .aRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+}
+#authM .aRow label { margin: 0; }
+#authM .lnk {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #c40a0a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  margin: -8px 0;
+  cursor: pointer;
+}
+#authM .lnk:hover { color: #8f0707; }
+
+/* main action */
+#authM #aGo {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin: 20px 0 0;
+  padding: 0 16px;
+  font-size: 14px;
+  letter-spacing: .08em;
+}
+
+/* messages (wrong password, reset email sent...) show right under the button, only when there is one */
+#authM #aMsg {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--fg);
+  background: #f4f4f4;
+  border-left: 3px solid #c40a0a;
+}
+#authM #aMsg:empty { display: none; }
+
+/* "or" divider */
+#authM .aOr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 13px;
+  color: var(--mut);
+}
+#authM .aOr::before,
+#authM .aOr::after { content: ""; flex: 1; height: 1px; background: #dcdcdc; }
+
+/* Google button: real Google "G", same height as Log in */
+#authM #aG {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 50px;
+  margin: 0;
+  padding: 0 16px;
+  background: #fff;
+  color: #111;
+  border: 1px solid #b5b5b5;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#authM #aG:hover { background: #f7f7f7; border-color: #111; }
+
+/* "Create an account" is now a clear, full-width, brand-red button in its own area */
+#authM .aNew {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+#authM #aSw {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #c40a0a;
+  text-decoration: none;
+  background: #fff;
+  border: 1.5px solid #c40a0a;
+  border-radius: 0;
+}
+#authM #aSw:hover { background: #fff4f4; color: #8f0707; border-color: #8f0707; }
+
+/* while creating an account, "Forgot password?" is not needed */
+#authM .mbox:has(#nmW:not([hidden])) #aFg { display: none; }
+
+#authM button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 </style>
 </body>
 </html>
