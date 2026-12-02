@@ -25274,7 +25274,7 @@ html.r2-has-anime .r2sets{display:grid}
         setInterval(function () {
           var sec = document.getElementById("nameSec");
           if (!sec || sec.hidden) return;
-          if (document.activeElement === inp || inp.value) {
+          if (document.activeElement === inp || inp.value.split("\u200B").join("")) {
             if (inp.placeholder !== BASE) inp.placeholder = BASE;
             return;
           }
@@ -25541,7 +25541,7 @@ html.r2-has-anime .r2sets{display:grid}
           if (gd && ni2)
             gd.classList.toggle(
               "off",
-              document.activeElement === ni2 || !!ni2.value,
+              document.activeElement === ni2 || !!ni2.value.split("\u200B").join(""), /* the invisible character left by Skip is not text */
             );
         }
         if (ni2) {
@@ -25549,6 +25549,7 @@ html.r2-has-anime .r2sets{display:grid}
             ni2.addEventListener(e, gsync);
           });
           gsync();
+          setInterval(gsync, 200); /* also follows the box when it is cleared by the studio (new section, Back) - the bubble shows every time */
         }
         /* box 2: different names typed and erased */
         var N = ["Raj", "Tushar", "Swastik", "Swasti", "Rekha", "Ravi"],
@@ -26122,15 +26123,73 @@ html.r2-has-anime .r2sets{display:grid}
         outline: 2px solid var(--fg, #fff);
         outline-offset: 2px;
       }
+      /* the "no text? press Skip" line: a soft brand-red card with a tee icon, easy to notice, and "Skip" drawn like the real Skip button */
       #nmSkipHint {
-        margin: 10px 2px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 12px 0 0;
+        padding: 10px 12px;
+        border: 1.5px dashed rgba(255, 59, 78, 0.55);
+        border-radius: 14px;
+        background: rgba(255, 59, 78, 0.08);
+        font-size: 14px;
+        line-height: 1.4;
+        font-weight: 600;
+        color: var(--fg, #fff);
+      }
+      #nmSkipHint .nmSkipIco {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #ff3b4e;
+        color: #fff;
+      }
+      #nmSkipHint .nmSkipIco svg {
+        width: 19px;
+        height: 19px;
+        display: block;
+      }
+      #nmSkipHint .nmSkipTxt {
+        min-width: 0;
+      }
+      #nmSkipHint .nmSkipTxt strong {
+        display: block;
+        font-size: 14.5px;
+        font-weight: 800;
+      }
+      #nmSkipHint .nmSkipTxt span {
+        display: block;
         font-size: 13px;
-        line-height: 1.45;
-        color: var(--mut, #9a9aa3);
+        font-weight: 600;
+        opacity: 0.8;
       }
       #nmSkipHint b {
-        color: var(--fg, #fff);
-        font-weight: 700;
+        display: inline-block;
+        padding: 1px 9px 2px;
+        border-radius: 999px;
+        background: var(--fg, #fff);
+        color: var(--bg, #111);
+        font-weight: 800;
+        opacity: 1;
+        animation: nmSkipPulse 1.8s ease-in-out infinite;
+      }
+      @keyframes nmSkipPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 78, 0); }
+        50% { box-shadow: 0 0 0 4px rgba(255, 59, 78, 0.35); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #nmSkipHint b { animation: none; }
+      }
+      /* the sample-name typing in the empty box was white at 45% = invisible on a light page: follow the theme text colour instead */
+      html body #nameSec#nameSec[data-wz="text"] #nmIn.nmIn::placeholder {
+        color: var(--mut, #8a8a93);
+        color: color-mix(in srgb, var(--fg, #888) 55%, transparent);
+        opacity: 1;
+        font-weight: 600;
       }
       /* room for the button so the placeholder never runs underneath it */
       #nameSec #nmIn.nmSkipPad {
@@ -26153,7 +26212,9 @@ html.r2-has-anime .r2sets{display:grid}
         skip.setAttribute("aria-label", "Skip writing text");
         var hint = document.createElement("div");
         hint.id = "nmSkipHint";
-        hint.innerHTML = "Prefer a tee with no text? Tap <b>Skip</b> to continue without it.";
+        hint.innerHTML =
+          '<i class="nmSkipIco" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4 L3.5 7 L5.5 10.5 L8 9 V20 H16 V9 L18.5 10.5 L20.5 7 L16 4 C15 7.4 9 7.4 8 4Z"/></svg></i>' +
+          '<div class="nmSkipTxt"><strong>Don\u2019t want a name on your tee?</strong><span>Just press <b>Skip</b> and we\u2019ll print it with no text.</span></div>';
         wrap.appendChild(skip);
         wrap.appendChild(hint);
         inp.insertAdjacentElement("afterend", wrap);
