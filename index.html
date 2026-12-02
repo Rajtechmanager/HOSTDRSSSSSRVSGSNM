@@ -41550,7 +41550,7 @@ html.r2-has-anime .r2sets{display:grid}
           var A = document.createElement("i"), B = document.createElement("i"), cur = -1, front = A, back = B, tm = 0, on = false;
           A.className = B.className = "mxL";
           box.appendChild(A); box.appendChild(B);
-          var ok = {};
+          var ok = {}, last = 0;
           function ready(u, cb) {
             if (ok[u] === 1 || /^var\(/.test(u)) return cb();
             if (ok[u] === 2) return;
@@ -41569,13 +41569,16 @@ html.r2-has-anime .r2sets{display:grid}
           function tick() {
             var L = get();
             if (!L.length) return;
+            var now = Date.now();
+            if (cur > -1 && now - last < 1800) return;
             var n = (cur + 1) % L.length, u = L[n], k = 0;
             if (ok[u] !== 1 && !/^var\(/.test(u)) { ready(u, function () {}); return; } /* not downloaded yet: keep the current picture, try again next tick */
+            last = now;
             show(L, n);
             box.style.animation = "none"; box.style.background = "#0b0b0d";
           }
           return {
-            start: function () { this.stop(); tick(); tm = setInterval(tick, 900); },
+            start: function () { this.stop(); tick(); tm = setInterval(tick, 400); },
             stop: function () { clearInterval(tm); }
           };
         }
@@ -41593,26 +41596,34 @@ html.r2-has-anime .r2sets{display:grid}
         /* WARM-UP: download the video and the first pictures in the background while the page is idle, so the popup is already full when it opens */
         var keep = [];
         function warmImgs() {
-          var a = (window.DSG || []).filter(function (d) { return d && d.img; }).slice(0, 5).map(function (d) { return d.img; });
-          var b = [].map.call(document.querySelectorAll("#pmRow .pms-m img"), function (i) { return i.currentSrc || i.src; }).filter(Boolean).slice(0, 5);
-          a.concat(b).forEach(function (u) {
+          var a = (window.DSG || []).filter(function (d) { return d && d.img; }).slice(0, 4).map(function (d) { return d.img; });
+          var b = [].map.call(document.querySelectorAll("#pmRow .pms-m img"), function (i) { return i.currentSrc || i.src; }).filter(Boolean).slice(0, 4);
+          /* alternate the two lists so both cards get their first picture as early as possible */
+          var q = [], i;
+          for (i = 0; i < 4; i++) { if (a[i]) q.push(a[i]); if (b[i]) q.push(b[i]); }
+          q.forEach(function (u) {
             if (keep.indexOf(u) > -1) return;
             keep.push(u);
-            var im = new Image(); im.decoding = "async"; im.src = u; keep.push(im);
+            var im = new Image(); im.decoding = "async";
+            try { im.fetchPriority = "high"; } catch (e) {}
+            im.src = u; keep.push(im);
           });
-          return a.length && b.length;
+          return a.length >= 4 && b.length >= 4;
         }
-        function warm() {
+        var vidWarm = false;
+        function warmVid() {
+          if (vidWarm) return; vidWarm = true;
           var v = vid();
           if (v) { v.preload = "auto"; try { v.load(); } catch (e) {} }
-          var n = 0, iv = setInterval(function () { if (warmImgs() || ++n > 20) clearInterval(iv); }, 1500);
+        }
+        function warm() {
+          /* pictures first (they are what the person sees first); the video follows once they are on their way */
+          var n = 0, iv = setInterval(function () { if (warmImgs() || ++n > 40) clearInterval(iv); }, 700);
           warmImgs();
+          setTimeout(warmVid, 2500);
         }
-        function later() {
-          var go = function () { setTimeout(warm, 600); };
-          if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else go();
-        }
-        if (document.readyState === "complete") later(); else window.addEventListener("load", later);
+        function later() { setTimeout(warm, 300); }
+        if (document.readyState !== "loading") later(); else document.addEventListener("DOMContentLoaded", later);
         var _s = window.__mpUI.start, _p = window.__mpUI.stop;
         window.__mpUI = {
           start: function () {
