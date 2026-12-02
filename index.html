@@ -40217,16 +40217,23 @@ html.r2-has-anime .r2sets{display:grid}
       </button>
       <div class="mpBox">
         <div class="mpC mpTop" id="mpTop" aria-hidden="true"></div>
-        <button type="button" class="mpB i" id="mpI">
-          <b>&#9889; Instant Design</b
-          ><span>Design made in under 10 seconds</span
-          ><small class="mpH">Choose from our designs</small>
-          <div class="mpRail" aria-hidden="true">
-            <div class="mpRT" data-k="s"></div>
+        <button type="button" class="mpB i mx" id="mpI">
+          <div class="mxM" data-k="inst" aria-hidden="true"></div>
+          <div class="mxT">
+            <strong>Instant <em>Design</em></strong>
+            <p>Design made in under 10 seconds</p>
+            <u>Choose a design &#8250;</u>
           </div>
-          <em class="mpTap" aria-hidden="true" style="font-style: normal"
-            >&#128070;</em
-          >
+          <em class="mpTap" aria-hidden="true" style="font-style: normal">&#128070;</em>
+        </button>
+        <button type="button" class="mpB pm mx" id="mpPM">
+          <div class="mxM" data-k="pm" aria-hidden="true"></div>
+          <div class="mxT">
+            <strong>Photo Magic <em>Studio</em></strong>
+            <p>Pick a design, add your photo</p>
+            <u>Choose a design &#8250;</u>
+          </div>
+          <em class="mpTap" aria-hidden="true" style="font-style: normal">&#128070;</em>
         </button>
         <div class="mpC mpBot" id="mpBot" aria-hidden="true"></div>
       </div>
@@ -40750,7 +40757,7 @@ html.r2-has-anime .r2sets{display:grid}
             fillRail,
             1000,
           ); /* designs may still be loading when the popup opens */
-          var order = ["mpI", "mpP", "mpI", "mpP"];
+          var order = ["mpI", "mpPM", "mpP", "mpI"];
           order.forEach(function (id, n) {
             t.push(
               setTimeout(
@@ -41185,10 +41192,10 @@ html.r2-has-anime .r2sets{display:grid}
         /* ---- 1. popup button below Instant Design ---- */
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "mpB p";
+        btn.className = "mpB p mx";
         btn.id = "mpP";
         btn.innerHTML =
-          '<b>\uD83D\uDDBC\uFE0F Personalize Instant Design</b><span>Your photo + your name in 15 seconds</span><small class="mpH">Choose from the gallery</small><div class="mpGal" aria-hidden="true"><div class="mpGb"><span>&#9776;</span><b>Gallery</b><span class="pzOk">&#10003;</span></div><div class="pzGv"><div class="pzPan"><div class="pzPic"></div><u class="pzSel"></u><u class="pzRip"></u><u class="pzFg">&#128070;</u></div><u class="pzBar"><u></u></u></div></div><em class="mpTap" aria-hidden="true" style="font-style:normal">&#128070;</em>';
+          '<div class="mxM" data-k="png" aria-hidden="true"><video muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" src="https://stickers.customiza.in/assets/VID_20261201_004137_201_bsl.mp4"></video></div><div class="mxT"><strong>Design PNG <em>Studio</em></strong><p>Your photo + your name in 15 seconds</p><u>Upload your PNG &#8250;</u></div><em class="mpTap" aria-hidden="true" style="font-style:normal">&#128070;</em>';
         mpBot.parentNode.insertBefore(btn, mpBot);
 
         /* ---- 2. the upload box inside the "design" step ---- */
@@ -41452,6 +41459,156 @@ html.r2-has-anime .r2sets{display:grid}
           if (acct.test(location.hash) || (e && e.oldURL && acct.test(e.oldURL))) return;
           off();
         });
+      })();
+    </script>
+    <style id="mp3-css">
+      /* ===== Choose-how-to-design popup: 3 cards (Instant Design / Photo Magic Studio / Design PNG Studio). Look only; behaviour untouched. ===== */
+      #mpOv .mpBox { max-width: 420px; gap: 14px; }
+      #mpOv button.mpB.mx {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px;
+        text-align: left;
+        background: #fff;
+        color: #111;
+        border: 2px solid #e11d2e;
+        border-radius: 22px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3), 0 0 0 4px rgba(225, 29, 46, 0.12);
+        overflow: hidden;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+      #mpOv button.mpB.mx[hidden] { display: none; }
+      #mpOv .mx .mxM {
+        position: relative;
+        flex: none;
+        width: 112px;
+        height: 112px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #0b0b0d;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        pointer-events: none;
+      }
+      #mpOv .mx .mxL {
+        position: absolute;
+        inset: 0;
+        background: #0b0b0d center / cover no-repeat;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+      }
+      #mpOv .mx .mxM video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        background: #0b0b0d;
+      }
+      #mpOv .mx .mxT { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+      #mpOv .mx .mxT strong {
+        display: block;
+        font: 400 24px/1.05 Anton, Impact, "Arial Narrow", sans-serif;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        color: #111;
+      }
+      #mpOv .mx .mxT strong em { font-style: normal; color: #e11d2e; }
+      #mpOv .mx .mxT p { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 600; color: #555; }
+      #mpOv .mx .mxT u {
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        margin-top: 2px;
+        padding: 8px 14px;
+        border-radius: 99px;
+        background: linear-gradient(180deg, #ff3347, #d3101f);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+      #mpOv button.mpB.mx .mpTap { left: 84%; top: 70%; }
+      #mpOv button.mpB.mx.tut::after { left: 84%; top: 70%; border-color: #e11d2e; }
+      @media (max-width: 360px) {
+        #mpOv .mx .mxM { width: 92px; height: 92px; }
+        #mpOv .mx .mxT strong { font-size: 20px; }
+      }
+    </style>
+    <script id="mp3-js">
+      (function () {
+        var ov = document.getElementById("mpOv");
+        if (!ov || !window.__mpUI) return;
+        function css(u) {
+          return /^(var|url)\(/.test(u) ? u : 'url("' + u + '")';
+        }
+        function rot(box, get) {
+          var A = document.createElement("i"), B = document.createElement("i"), cur = -1, front = A, back = B, tm = 0, on = false;
+          A.className = B.className = "mxL";
+          box.appendChild(A); box.appendChild(B);
+          function show(L, i) {
+            back.style.backgroundImage = css(L[i]);
+            back.style.opacity = 1; front.style.opacity = 0;
+            var t = front; front = back; back = t; cur = i;
+            try { var n = L[(i + 1) % L.length]; if (n && !/^var\(/.test(n)) (new Image()).src = n; } catch (e) {}
+          }
+          function tick() {
+            var L = get();
+            if (!L.length) return;
+            show(L, (cur + 1) % L.length);
+          }
+          return {
+            start: function () { this.stop(); tick(); tm = setInterval(tick, 1800); },
+            stop: function () { clearInterval(tm); }
+          };
+        }
+        var inst = rot(ov.querySelector('.mxM[data-k="inst"]'), function () {
+          var L = (window.DSG || []).filter(function (d) { return d && d.img && d.img.length < 600000 || (d && d.img); }).map(function (d) { return d.img; });
+          if (!L.length) return ["var(--goku)", "var(--elon)", "var(--girl)"];
+          return L.slice(0, 14);
+        });
+        var pmBox = ov.querySelector('.mxM[data-k="pm"]');
+        var pm = rot(pmBox, function () {
+          return [].map.call(document.querySelectorAll("#pmRow .pms-m img"), function (i) { return i.currentSrc || i.src; }).filter(Boolean).slice(0, 14);
+        });
+        var pmBtn = document.getElementById("mpPM");
+        function vid() { return ov.querySelector('.mxM[data-k="png"] video'); }
+        var _s = window.__mpUI.start, _p = window.__mpUI.stop;
+        window.__mpUI = {
+          start: function () {
+            _s();
+            var sec = document.getElementById("pmSec");
+            if (pmBtn) pmBtn.hidden = !sec || sec.hidden; /* no Photo Magic designs yet: no button */
+            inst.start();
+            if (pmBtn && !pmBtn.hidden) pm.start();
+            var v = vid();
+            if (v) { v.muted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+          },
+          stop: function () {
+            _p();
+            inst.stop(); pm.stop();
+            var v = vid();
+            if (v) { try { v.pause(); } catch (e) {} }
+          }
+        };
+        /* Photo Magic Studio: close the popup and land on the top of the Photo Magic section */
+        if (pmBtn)
+          pmBtn.onclick = function () {
+            document.getElementById("mpX").click();
+            var sec = document.getElementById("pmSec");
+            function go() {
+              if (!sec || sec.hidden) return;
+              var hd = document.querySelector("header"), off = 0;
+              try { if (hd && /sticky|fixed/.test(getComputedStyle(hd).position)) off = hd.offsetHeight; } catch (e) {}
+              var y = sec.getBoundingClientRect().top + (window.pageYOffset || 0) - off;
+              try { window.scrollTo({ top: Math.max(0, y), behavior: "instant" }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+            }
+            go();
+            requestAnimationFrame(go);
+            [120, 350, 700].forEach(function (t) { setTimeout(go, t); });
+          };
       })();
     </script>
     <style id="id-ghost-css">
