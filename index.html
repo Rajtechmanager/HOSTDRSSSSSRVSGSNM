@@ -41486,10 +41486,12 @@ html.r2-has-anime .r2sets{display:grid}
         height: 112px;
         border-radius: 16px;
         overflow: hidden;
-        background: #0b0b0d;
+        background: linear-gradient(110deg, #ececec 30%, #f8f8f8 50%, #ececec 70%) 0 0 / 200% 100%;
+        animation: mxSh 1.2s linear infinite;
         border: 1px solid rgba(0, 0, 0, 0.12);
         pointer-events: none;
       }
+      @keyframes mxSh { to { background-position: -200% 0; } }
       #mpOv .mx .mxL {
         position: absolute;
         inset: 0;
@@ -41548,6 +41550,16 @@ html.r2-has-anime .r2sets{display:grid}
           var A = document.createElement("i"), B = document.createElement("i"), cur = -1, front = A, back = B, tm = 0, on = false;
           A.className = B.className = "mxL";
           box.appendChild(A); box.appendChild(B);
+          var ok = {};
+          function ready(u, cb) {
+            if (ok[u] === 1 || /^var\(/.test(u)) return cb();
+            if (ok[u] === 2) return;
+            ok[u] = 2;
+            var im = new Image();
+            im.onload = im.onerror = function () { ok[u] = 1; };
+            im.src = u;
+            if (im.decode) im.decode().then(function () { ok[u] = 1; }, function () {});
+          }
           function show(L, i) {
             back.style.backgroundImage = css(L[i]);
             back.style.opacity = 1; front.style.opacity = 0;
@@ -41557,10 +41569,13 @@ html.r2-has-anime .r2sets{display:grid}
           function tick() {
             var L = get();
             if (!L.length) return;
-            show(L, (cur + 1) % L.length);
+            var n = (cur + 1) % L.length, u = L[n], k = 0;
+            if (ok[u] !== 1 && !/^var\(/.test(u)) { ready(u, function () {}); return; } /* not downloaded yet: keep the current picture, try again next tick */
+            show(L, n);
+            box.style.animation = "none"; box.style.background = "#0b0b0d";
           }
           return {
-            start: function () { this.stop(); tick(); tm = setInterval(tick, 1800); },
+            start: function () { this.stop(); tick(); tm = setInterval(tick, 900); },
             stop: function () { clearInterval(tm); }
           };
         }
@@ -41575,6 +41590,29 @@ html.r2-has-anime .r2sets{display:grid}
         });
         var pmBtn = document.getElementById("mpPM");
         function vid() { return ov.querySelector('.mxM[data-k="png"] video'); }
+        /* WARM-UP: download the video and the first pictures in the background while the page is idle, so the popup is already full when it opens */
+        var keep = [];
+        function warmImgs() {
+          var a = (window.DSG || []).filter(function (d) { return d && d.img; }).slice(0, 5).map(function (d) { return d.img; });
+          var b = [].map.call(document.querySelectorAll("#pmRow .pms-m img"), function (i) { return i.currentSrc || i.src; }).filter(Boolean).slice(0, 5);
+          a.concat(b).forEach(function (u) {
+            if (keep.indexOf(u) > -1) return;
+            keep.push(u);
+            var im = new Image(); im.decoding = "async"; im.src = u; keep.push(im);
+          });
+          return a.length && b.length;
+        }
+        function warm() {
+          var v = vid();
+          if (v) { v.preload = "auto"; try { v.load(); } catch (e) {} }
+          var n = 0, iv = setInterval(function () { if (warmImgs() || ++n > 20) clearInterval(iv); }, 1500);
+          warmImgs();
+        }
+        function later() {
+          var go = function () { setTimeout(warm, 600); };
+          if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else go();
+        }
+        if (document.readyState === "complete") later(); else window.addEventListener("load", later);
         var _s = window.__mpUI.start, _p = window.__mpUI.stop;
         window.__mpUI = {
           start: function () {
