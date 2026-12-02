@@ -26183,6 +26183,10 @@ html.r2-has-anime .r2sets{display:grid}
       #nameSec #nmIn.nmSkipPad {
         padding-right: 112px;
       }
+      /* typing started: the same in-box button reads "Continue"; the hint line and the separate big Continue button are not needed */
+      #nmSkipWrap.nmCont #nmSkipHint { display: none; }
+      #nameSec.nmContOn #wzGo { display: none !important; }
+      #nameSec #nmIn.nmSkipPad.nmContPad { padding-right: 140px; }
     </style>
     <script id="nm-skip-js">
       (function () {
@@ -26206,16 +26210,33 @@ html.r2-has-anime .r2sets{display:grid}
         wrap.appendChild(skip);
         wrap.appendChild(hint);
         inp.insertAdjacentElement("afterend", wrap);
+        var SKIP_HTML = skip.innerHTML;
         function empty() {
           return inp.value.split(ZW).join("") === "";
         }
-        function place() {
-          var show = inp.getClientRects().length > 0 && empty();
-          if (!show) {
-            wrap.hidden = true; /* typing started: the button and the line both go away */
-            inp.classList.remove("nmSkipPad");
+        function setMode(isEmpty) {
+          /* empty box = "Skip" ; something typed = "Continue" (same button) */
+          var cont = !isEmpty;
+          if (wrap.classList.contains("nmCont") === cont && skip.dataset.m) {
             return;
           }
+          wrap.classList.toggle("nmCont", cont);
+          sec.classList.toggle("nmContOn", cont);
+          inp.classList.toggle("nmContPad", cont);
+          skip.dataset.m = cont ? "c" : "s";
+          skip.innerHTML = (cont ? "Continue" : "Skip") + SKIP_HTML.replace(/^Skip/, "");
+          skip.setAttribute("aria-label", cont ? "Continue" : "Skip writing text");
+        }
+        function place() {
+          var vis = inp.getClientRects().length > 0;
+          var show = vis;
+          if (!show) {
+            wrap.hidden = true;
+            inp.classList.remove("nmSkipPad");
+            sec.classList.remove("nmContOn");
+            return;
+          }
+          setMode(empty());
           if (inp.nextElementSibling !== wrap) inp.insertAdjacentElement("afterend", wrap); /* always directly under the box */
           wrap.hidden = false;
           inp.classList.add("nmSkipPad");
@@ -26251,6 +26272,13 @@ html.r2-has-anime .r2sets{display:grid}
         window.addEventListener("orientationchange", place);
         setInterval(place, 300); /* follows the box when the step changes / the page re-lays out */
         skip.addEventListener("click", function () {
+          if (!empty()) {
+            /* something is typed: this button is Continue */
+            try { inp.blur(); } catch (e) {}
+            var g = document.getElementById("wzGo");
+            if (g) { g.hidden = false; g.click(); }
+            return;
+          }
           inp.value = ZW;
           inp.dispatchEvent(new Event("input", { bubbles: true })); /* the studio reads it like normal typing */
           try {
