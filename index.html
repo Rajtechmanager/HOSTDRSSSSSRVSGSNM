@@ -23,6 +23,7 @@
     <link rel="preload" as="image" href="https://stickers.customiza.in/assets/Celebrity%20%C3%97%20Design%20Customised%20Edition%20Poster.png" fetchpriority="high" />
     <link rel="dns-prefetch" href="https://stickers.customiza.in" />
     <link rel="preload" as="image" href="https://stickers.customiza.in/t/000055.webp" fetchpriority="high" crossorigin />
+    <link rel="preload" as="image" href="https://stickers.customiza.in/assets/i-bf9a1997b1.webp" fetchpriority="high" crossorigin />
     <script id="fix-early">
     /* FIX A (white strip on the right): the page must never scroll sideways. Any horizontal scroll offset is put back to 0. */
     (function () {
@@ -90,6 +91,29 @@
       var B="https://stickers.customiza.in/",E=window.__R2E={};
       E.idx=fetch(B+"catalog1/index.json?v="+Math.floor(Date.now()/60000),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();});
       E.idx.catch(function(){});
+      /* FASTER FIRST OPEN: as soon as the catalog index arrives, the first list page, the first small pictures and the opening sticker's full picture
+         are requested too (before the 2 MB page has even been read), so the wheel and the shirt preview are ready much sooner. */
+      E.idx.then(function(j){try{
+        var size=+j.pageSize||+j.perPage||+j.page_size||40,total=+j.total||0,pages=Math.max(+j.pages||0,Math.ceil(total/size));
+        if(!pages||(j.type&&j.type!=="street"))return;
+        var pad=function(x,w){x=String(x);while(x.length<w)x="0"+x;return x;};
+        var pw=j.pad||6,ex="."+(j.ext||"webp"),fx="."+(j.fullExt||j.ext||"webp"),im;
+        /* opening sticker (#55): its full picture, loaded the same way the shirt preview loads it (CORS), so the preview is never empty */
+        im=new Image();im.crossOrigin="anonymous";im.fetchPriority="high";im.src=B+"f/"+pad(55,pw)+fx;(E.keep=E.keep||[]).push(im);
+        var n=1+Math.floor(Math.random()*pages),pp=String(j.pagePath||""),q=j.updated?"?v="+j.updated:"",rel=null;
+        if(pp.indexOf("{page}")>-1)rel=pp.replace(/^(?:.*\/)?catalog1?\//,"").replace("{page}",pad(n,j.pagePad||4));
+        else if(!j.version)rel="p-"+pad(n,j.pagePad||4)+".json";
+        if(!rel)return;
+        E.first=n;
+        E.page=fetch(B+"catalog1/"+rel+q).then(function(r){if(!r.ok)throw 0;return r.json();});
+        E.page.then(function(pj){try{
+          var a=Array.isArray(pj)?pj:(pj&&(pj.ids||pj.items||pj.stickers||pj.list))||[],ids=[];
+          a.forEach(function(x){if(x&&typeof x==="object")x=x.id!=null?x.id:x.n;x=parseInt(x,10);if(x>0&&x!==55)ids.push(x);});
+          var L=[55].concat(ids),pick=L.slice(0,9).concat(L.slice(Math.max(9,L.length-6)));
+          pick.forEach(function(id,i){var t=new Image();t.decoding="async";if(i<9)t.fetchPriority="high";t.src=B+"t/"+pad(id,pw)+ex;E.keep.push(t);});
+        }catch(e){}});
+        E.page.catch(function(){});
+      }catch(e){}});
     }catch(e){}})();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -5983,7 +6007,9 @@ html.r2-has-anime .r2sets{display:grid}
         animation: swShine 3.8s ease-in-out infinite;
       }
       @keyframes swFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
-      @keyframes swShine { 0%, 55% { left: -70%; } 100% { left: 140%; } }
+      @keyframes swShine { 0%, 55% { translate: 0 0; } 100% { translate: 525% 0; } }
+      #nameSec .ds2, .pflow .ds2 { -webkit-backdrop-filter: none; backdrop-filter: none; will-change: transform, opacity; }
+      #nameSec #dsW.wOff .ds2, #nameSec #dsW.wOff .ds2::after { animation-play-state: paused; }
       @media (min-width: 700px) {
         #nameSec .dsw { height: 320px; }
         #nameSec .ds2 { width: 262px; height: 262px; margin-left: -131px; }
@@ -14419,6 +14445,19 @@ html.r2-has-anime .r2sets{display:grid}
                   throw e;
                 });
             }
+            var E1 = window.__R2E;
+            if (!hard && key === "street" && !S.usedEP && E1 && E1.first === n && E1.page) {
+              S.usedEP = 1;
+              return E1.page
+                .then(function (j) {
+                  var ids = idsOf(j);
+                  if (!ids.length) throw 0;
+                  return ids;
+                })
+                .catch(function () {
+                  return go(0);
+                });
+            }
             return go(0);
           };
           S.more = function (done, fail) {
@@ -14553,6 +14592,17 @@ html.r2-has-anime .r2sets{display:grid}
                     S.order[i] = S.order[k];
                     S.order[k] = t;
                   }
+                  /* the page that was already requested at the top of the page is the first one read */
+                  try {
+                    var E0 = window.__R2E;
+                    if (early && E0 && E0.first && E0.page) {
+                      var fi = S.order.indexOf(E0.first);
+                      if (fi > 0) {
+                        S.order.splice(fi, 1);
+                        S.order.unshift(E0.first);
+                      }
+                    }
+                  } catch (e) {}
                   S.ready = true;
                   S.done = true;
                   if (then) {
@@ -16412,40 +16462,21 @@ html.r2-has-anime .r2sets{display:grid}
 
       /* ---- buy now ---- */
       $("place").onclick = async function () {
-        var nm = $("nm").value.trim(),
-          ph = $("ph").value.trim(),
-          ad = $("ad").value.trim();
-        if (!nm || !ph || !ad) {
-          $("msg").textContent = "Please fill in name, phone and address.";
-          showTab("shirt");
-          setTimeout(function () {
-            var q = !nm ? $("nm") : !ph ? $("ph") : $("ad");
-            q.scrollIntoView({ block: "center", behavior: "smooth" });
-            q.focus();
-          }, 80);
+        /* FIX: Buy now now goes through the same Cashfree checkout as every other section (Trending, Photo Magic, PNG studio, cart),
+           so the order is only saved after payment and carries its payment details. Name / phone / address are asked in the checkout. */
+        if (!S.pid || !layout().n) {
+          toast("Add some text or a picture first");
           return;
         }
-        if (
-          needLogin(
-            "Log in to place your order. Your design stays on this page.",
-          )
-        )
-          return;
         var b = this;
         b.disabled = true;
-        $("msg").textContent = "Saving your design and placing the order…";
         try {
-          var made = await placeOrders(
-            [buildItem()],
-            { name: nm, phone: ph, address: ad },
-            false,
-          );
-          $("msg").textContent = "";
-          showThanks(made, { name: nm, phone: ph, address: ad });
+          await orderUser();
+          window.openCheckout([buildItem()], false);
         } catch (e) {
-          $("msg").textContent =
-            "Could not place order: " + (e.message || e.code);
+          toast("Could not start checkout: " + (e.message || e.code));
         }
+        b.disabled = false;
         draw();
       };
 
@@ -18728,12 +18759,16 @@ html.r2-has-anime .r2sets{display:grid}
           if (k < 0) k = 0;
           var nm = document.getElementById("dsNm"),
             ct = document.getElementById("dsCt");
-          if (nm && L[k]) {
+          var lkTot = window.R2S && window.R2S.on && window.R2S.total > N ? window.R2S.total : N,
+            lkCc = L[k] ? (window.dsgCat ? window.dsgCat(L[k]) : "anime") : "",
+            lkCn = window.DSCOUNT || {},
+            lkKey = k + "|" + lkTot + "|" + (L[k] && L[k].id) + "|" + lkCc + "|" + lkCn.faith + lkCn.anime + lkCn.icons + lkCn.street;
+          if (nm && L[k] && W._lk !== lkKey) {
+            W._lk = lkKey;
             nm.textContent = L[k].name || "Design";
-            ct.textContent =
-              k + 1 + " / " + (window.R2S && window.R2S.on && window.R2S.total > N ? window.R2S.total : N);
-            var cc = window.dsgCat ? window.dsgCat(L[k]) : "anime",
-              cn = window.DSCOUNT || {};
+            ct.textContent = k + 1 + " / " + lkTot;
+            var cc = lkCc,
+              cn = lkCn;
             [].forEach.call(
               document.querySelectorAll("#dsCats .dcb"),
               function (b) {
@@ -18773,7 +18808,7 @@ html.r2-has-anime .r2sets{display:grid}
             }
           } else if (Math.abs(W.vel) > 0.0012) {
             W.pos += W.vel;
-            W.vel *= 0.955;
+            W.vel *= 0.964;
             if (!wrap && (W.pos < 0 || W.pos > N - 1)) {
               W.vel = 0;
             }
@@ -18795,11 +18830,27 @@ html.r2-has-anime .r2sets{display:grid}
         (function () {
           var last = 0,
             was = false,
+            visW = true,
+            ioW = null,
+            ioEl = null,
             SPD = 0.42; /* designs per second */
+          try {
+            if (window.IntersectionObserver)
+              ioW = new IntersectionObserver(
+                function (en) {
+                  visW = en[en.length - 1].isIntersecting;
+                  if (W.st) W.st.classList.toggle("wOff", !visW);
+                },
+                { rootMargin: "120px 0px" },
+              );
+          } catch (e) {
+            ioW = null;
+          }
           function ok() {
             var st = W.st;
             /* a finger resting on the wheel that has not slid sideways yet (page scroll, or a tap in the making) does not pause it */
             if (!W.built || !st || st.offsetParent === null || (W.drag && W.moved) || !wWrap()) return false;
+            if (!visW) return false; /* off screen: nothing to animate (it used to redraw 60 times a second even when nobody could see it) */
             if (W.target != null || Math.abs(W.vel) > 0.0012 || W.raf) return false;
             if (!document.querySelector("#idCrs.on")) return false;
             try {
@@ -18809,6 +18860,11 @@ html.r2-has-anime .r2sets{display:grid}
           }
           function frame(t) {
             requestAnimationFrame(frame);
+            if (ioW && W.st && W.st !== ioEl) {
+              try { if (ioEl) ioW.unobserve(ioEl); } catch (e) {}
+              ioEl = W.st;
+              ioW.observe(ioEl);
+            }
             var dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
             last = t;
             if (ok()) {
@@ -18864,6 +18920,7 @@ html.r2-has-anime .r2sets{display:grid}
           var st = (W.st = document.getElementById("dsW"));
           W.els = [].slice.call(st.querySelectorAll(".ds2"));
           W.built = true;
+          W._lk = null; /* the name / counter / type buttons were rebuilt: write them again on the next draw */
           st.addEventListener("pointerdown", function (e) {
             if (e.target.closest(".wa")) return;
             W.drag = {
@@ -20642,7 +20699,7 @@ html.r2-has-anime .r2sets{display:grid}
             }
           } else if (Math.abs(W.vel) > 0.0012) {
             W.pos += W.vel;
-            W.vel *= 0.955;
+            W.vel *= 0.964;
             if (!wrap && (W.pos < 0 || W.pos > N - 1)) {
               W.vel = 0;
             }
@@ -41988,7 +42045,7 @@ html.r2-has-anime .r2sets{display:grid}
         W.pos += (W.target - W.pos) * 0.18;
         if (Math.abs(W.target - W.pos) < 0.003) { W.pos = W.target; W.target = null; }
       } else if (Math.abs(W.vel) > 0.0012) {
-        W.pos += W.vel; W.vel *= 0.955;
+        W.pos += W.vel; W.vel *= 0.964;
         if (!wr && (W.pos < 0 || W.pos > N - 1)) W.vel = 0;
       } else {
         W.vel = 0;
