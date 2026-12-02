@@ -9545,7 +9545,7 @@ html.r2-has-anime .r2sets{display:grid}
         PZI = {};
       function pzOn() {
         var n = document.getElementById("nameSec");
-        return !!(n && n.dataset && n.dataset.pz === "1") && !(window.__pm && window.__pmBack); /* PHOTO BOOTH "Back only": use the back photos + back print area */
+        return !!(n && n.dataset && n.dataset.pz === "1") && !((window.__pm || window.__pzPngSess) && window.__pmBack); /* PHOTO BOOTH + DESIGN PNG STUDIO "Back only": use the back photos + back print area */
       }
       /* PERSONALIZED STUDIO ONLY: each front photo is NOT stretched any more. It is cropped from the neck down to the pants,
          zoomed with its true proportions (no thin look), and placed at the bottom of the 768x1152 canvas on a matching backdrop.
@@ -20052,7 +20052,7 @@ html.r2-has-anime .r2sets{display:grid}
           try {
             var pm = window.__pm;
             if (pm) { var gi = window.__pmGrp, o0 = { kind: "photomagic", id: String(pm.id || ""), type: String(pm.type || ""), title: String(pm.title || "").slice(0, 60) }; o0.side = window.__pmBack ? "back" : "front"; if (gi && pm.type === "group") { o0.spotify = String(gi.song || "").slice(0, 120); o0.since = String(gi.since || ""); o0.sinceDate = String(gi.dateIso || ""); o0.photos = 6; } return o0; }
-            if (window.__pzPngSess) return { kind: "pngstudio", id: "", type: "", title: "" };
+            if (window.__pzPngSess) return { kind: "pngstudio", id: "", type: "", title: "", side: window.__pmBack ? "back" : "front" };
             var s0 = document.getElementById("nameSec");
             if (s0 && s0.hasAttribute("data-pztry")) return { kind: "trending", id: "", type: "", title: "" };
           } catch (e) {}
@@ -43149,7 +43149,7 @@ html body #nameSec[data-pmside][data-wz="detail"] #wzBar #sdTog { display: inlin
     st.insertAdjacentElement("afterend", tg);
     tg.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button[data-side]");
-      if (!b || !window.__pm) return;
+      if (!b || !(window.__pm || window.__pzPngSess)) return; /* Photo Booth + Design PNG Studio */
       setSide(b.dataset.side === "back");
     });
     return true;
@@ -43201,7 +43201,7 @@ html body #nameSec[data-pmside][data-wz="detail"] #wzBar #sdTog { display: inlin
     if (!tg && !build()) return;
     var pm = window.__pm || null;
     if (pm !== lastPm) { lastPm = pm; dropped = 0; if (window.__pmBack) { window.__pmBack = false; repaint(); } } /* every new Photo Booth session starts on the front */
-    var on = !!(pm && sec.hasAttribute("data-pmx"));
+    var on = !!((pm || window.__pzPngSess) && sec.hasAttribute("data-pmx")); /* Photo Booth + Design PNG Studio */
     if (on !== sec.hasAttribute("data-pmside")) { if (on) sec.setAttribute("data-pmside", "1"); else sec.removeAttribute("data-pmside"); }
     if (!on && window.__pmBack) { window.__pmBack = false; dropped = 0; repaint(); }
     if (on) {
