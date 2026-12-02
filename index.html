@@ -9544,7 +9544,7 @@ html.r2-has-anime .r2sets{display:grid}
         PZI = {};
       function pzOn() {
         var n = document.getElementById("nameSec");
-        return !!(n && n.dataset && n.dataset.pz === "1");
+        return !!(n && n.dataset && n.dataset.pz === "1") && !(window.__pm && window.__pmBack); /* PHOTO BOOTH "Back only": use the back photos + back print area */
       }
       /* PERSONALIZED STUDIO ONLY: each front photo is NOT stretched any more. It is cropped from the neck down to the pants,
          zoomed with its true proportions (no thin look), and placed at the bottom of the 768x1152 canvas on a matching backdrop.
@@ -20049,7 +20049,7 @@ html.r2-has-anime .r2sets{display:grid}
         function studioInfo() {
           try {
             var pm = window.__pm;
-            if (pm) { var gi = window.__pmGrp, o0 = { kind: "photomagic", id: String(pm.id || ""), type: String(pm.type || ""), title: String(pm.title || "").slice(0, 60) }; if (gi && pm.type === "group") { o0.spotify = String(gi.song || "").slice(0, 120); o0.since = String(gi.since || ""); o0.sinceDate = String(gi.dateIso || ""); o0.photos = 6; } return o0; }
+            if (pm) { var gi = window.__pmGrp, o0 = { kind: "photomagic", id: String(pm.id || ""), type: String(pm.type || ""), title: String(pm.title || "").slice(0, 60) }; o0.side = window.__pmBack ? "back" : "front"; if (gi && pm.type === "group") { o0.spotify = String(gi.song || "").slice(0, 120); o0.since = String(gi.since || ""); o0.sinceDate = String(gi.dateIso || ""); o0.photos = 6; } return o0; }
             if (window.__pzPngSess) return { kind: "pngstudio", id: "", type: "", title: "" };
             var s0 = document.getElementById("nameSec");
             if (s0 && s0.hasAttribute("data-pztry")) return { kind: "trending", id: "", type: "", title: "" };
@@ -43108,7 +43108,76 @@ window.loadDesignImage = function (x, ok, fail) {
         pointer-events: none !important;
       }
     </style>
-    <style id="trs-nostretch-css">
+    <style id="pmside-css">
+/* PHOTO BOOTH only (Eye / Single / Group): "Front only" / "Back only" replaces Normal text / Stretched text. Nothing else changes. */
+html body #nameSec[data-pmside] #wzBar #stTog { display: none !important; }
+#wzBar #sdTog { display: none; align-items: center; gap: 6px; min-width: 0; }
+html body #nameSec[data-pmside][data-wz="detail"] #wzBar #sdTog { display: inline-flex; }
+#sdTog button { position: relative; flex: 0 1 auto; min-width: 0; height: 36px; padding: 0 12px 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--line); border-radius: 30px; background: var(--bg); color: var(--fg); font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease, background-color .15s ease, border-color .15s ease, color .15s ease; }
+#sdTog button svg { flex: none; display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+#sdTog button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#sdTog button:active { transform: scale(.97); }
+@media (max-width: 400px) { #sdTog { gap: 5px; } #sdTog button { height: 34px; padding: 0 10px 0 7px; gap: 4px; font-size: 11.5px; } #sdTog button svg { width: 20px; height: 20px; } }
+</style>
+<script id="pmside-js">
+(function () {
+  var sec = document.getElementById("nameSec");
+  if (!sec) return;
+  var tg = null, lastPm = null;
+  function build() {
+    var st = document.getElementById("stTog");
+    if (!st || !st.parentNode) return false;
+    tg = document.createElement("div");
+    tg.id = "sdTog"; tg.setAttribute("role", "group"); tg.setAttribute("aria-label", "Print side");
+    tg.innerHTML =
+      '<button type="button" data-side="front" title="The print will be on the FRONT only"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4 L3.5 7 L5.5 10.5 L8 9 V20 H16 V9 L18.5 10.5 L20.5 7 L16 4 C15 7.4 9 7.4 8 4Z"/></svg><span>Front only</span></button>' +
+      '<button type="button" data-side="back" title="The print will be on the BACK only"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4 L3.5 7 L5.5 10.5 L8 9 V20 H16 V9 L18.5 10.5 L20.5 7 L16 4 C14.6 5 9.4 5 8 4Z"/></svg><span>Back only</span></button>';
+    st.insertAdjacentElement("afterend", tg);
+    tg.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button[data-side]");
+      if (!b || !window.__pm) return;
+      setSide(b.dataset.side === "back");
+    });
+    return true;
+  }
+  function mark() {
+    if (!tg) return;
+    var back = !!window.__pmBack;
+    [].forEach.call(tg.children, function (b) {
+      var on = (b.dataset.side === "back") === back;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function repaint() {
+    try {
+      var x = window.__nsX;
+      if (x) { x.reset(); x.sync(); x.paint(); }
+      if (window.__nsRepaint) window.__nsRepaint();
+    } catch (e) {}
+  }
+  function setSide(back) {
+    if (!!window.__pmBack === !!back) { mark(); return; }
+    window.__pmBack = !!back;
+    mark();
+    repaint();
+    setTimeout(repaint, 250); setTimeout(repaint, 900); /* the other photo may still be loading */
+  }
+  setInterval(function () {
+    if (!tg && !build()) return;
+    var pm = window.__pm || null;
+    if (pm !== lastPm) { lastPm = pm; if (window.__pmBack) { window.__pmBack = false; repaint(); } } /* every new Photo Booth session starts on the front */
+    var on = !!(pm && sec.hasAttribute("data-pmx"));
+    if (on !== sec.hasAttribute("data-pmside")) { if (on) sec.setAttribute("data-pmside", "1"); else sec.removeAttribute("data-pmside"); }
+    if (!on && window.__pmBack) { window.__pmBack = false; repaint(); }
+    if (on) {
+      try { var X = window.__nsX; if (X && X.NS && X.NS.stm) { var nb = document.querySelector('#stTog button[data-m="0"]'); if (nb) nb.click(); } } catch (e) {} /* Stretched text is not offered here: stay on normal text */
+    }
+    mark();
+  }, 150);
+})();
+</script>
+<style id="trs-nostretch-css">
       /* TRENDING NOW ("Try now") editor only: no "Stretched text" option, only the normal text. Every other way into the editor is unchanged. */
       html body #nameSec[data-pztry] #wzBar #stTog button[data-m="1"] {
         display: none !important;
