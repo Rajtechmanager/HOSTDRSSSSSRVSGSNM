@@ -43588,7 +43588,7 @@ html body #nameSec[data-pmside][data-wz="detail"] #wzBar #sdTog { display: inlin
     <style id="phone-side-gap-css">
       /* PHONE ONLY, Instant Studio + Personalized Instant Studio "detail" step: the grey gaps right of the colour dots and left of the
          Style buttons are used by the preview (it gets wider on both sides). Laptop / tablet layout is untouched. */
-      @media (max-width: 899px) {
+      @media (min-width: 0px) {
         #nameSec[data-wz="detail"] .nsMain {
           gap: 3px;
         }
@@ -44630,7 +44630,7 @@ html body #nameSec[data-pmside][data-wz="detail"] #wzBar #sdTog { display: inlin
         border-color: rgba(255, 255, 255, 0.35);
       }
 
-      @media (max-width: 899px) {
+      @media (min-width: 0px) {
         #nameSec[data-wz="detail"] .nsMain {
           display: grid;
           grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -44761,7 +44761,7 @@ html body #nameSec[data-pmside][data-wz="detail"] #wzBar #sdTog { display: inlin
       (function () {
         var sec = document.getElementById("nameSec");
         if (!sec || !window.matchMedia) return;
-        var mq = window.matchMedia("(max-width: 899px)"),
+        var mq = window.matchMedia("(min-width: 0px)"),
           html = document.documentElement;
         var ICON =
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19 8 6l5 13M4.9 14.5h6.2"/><circle cx="17.5" cy="15.5" r="3"/><path d="M20.5 12.5V19"/></svg>';
@@ -44809,7 +44809,7 @@ html body #nameSec[data-pmside][data-wz="detail"] #wzBar #sdTog { display: inlin
    The 6 tiles that used to sit in a row above the preview now live as 4 small icons in the dark strip
    LEFT of the shirt photo. Colour and Style open a small flyout that also holds Pick colour / Texture.
    Because the row is gone, the preview moves up and Add to cart / Buy now come into view. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec[data-wz="detail"] {
     --lr-x: 4px; --lr-y: 56px; --lr-oy: 46px; --lr-s: 32px; --lr-w: 340px; --lr-gap: 9px;
   }
@@ -45029,7 +45029,7 @@ html body #nameSec[data-pmside][data-wz="detail"] #wzBar #sdTog { display: inlin
 /* ===== Left rail icons (phones, Instant Studio + Personalized Instant Studio only) =====
    Colour: a colourful (rainbow) dot instead of a plain white one, so it is clear this changes the colour.
    Text 2 ("T"): a small "+" under the T, so it is clear this adds a text. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec[data-wz="detail"] #cpBtn .cpDot {
     background: conic-gradient(#ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #0a84ff, #af52de, #ff2d55, #ff3b30) !important;
   }
@@ -45053,7 +45053,7 @@ html body #nameSec[data-pmside][data-wz="detail"] #wzBar #sdTog { display: inlin
 (function () {
   var sec = document.getElementById("nameSec");
   if (!sec || !window.matchMedia) return;
-  var mq = window.matchMedia("(max-width: 899px)"), last = "";
+  var mq = window.matchMedia("(min-width: 0px)"), last = "";
 
   /* the Curve slider panel travels with the Curve icon: into the rail area while the rail is on, back onto the photo otherwise */
   function homePanel() {
@@ -45197,7 +45197,7 @@ html #nameSec#nameSec[data-wz="detail"] .pv .pzr .pcsZ .pcsT {
   overflow: visible !important;
   text-overflow: clip !important;
 }
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec[data-wz="detail"] .pv .pzr .pcsZ {
     width: calc((100% - 172px) / 2 - 12px);
   }
@@ -45273,7 +45273,7 @@ html #nameSec#nameSec[data-wz="detail"] .pv .pzr .pcsZ .pcsT {
    1) The 3 Text direction buttons move up onto the photo: small, centred, in the pants area at the very bottom
       (they never reach up to the shirt).
    2) The row under the photo is now free: "Choose language" (left) and the shirt colour dots (right) use it, bigger. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec[data-wz="detail"] .wzDirBar {
     top: auto !important;
     bottom: 3px !important;
@@ -45514,7 +45514,7 @@ html #nameSec#nameSec[data-wz="detail"] .pv .pzr .pcsZ .pcsT {
 <style id="colour-style-ui-css">
 /* PHONE, editor ("detail" step): new look for the Colour panel (+ Custom colour) and the Style panel, to match the rest of the site:
    dark frosted glass, soft rounded corners, thin light border, brand-red highlight. Looks only; positions, sizes and behaviour are unchanged. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   /* the panels */
   html:not(.pvFSon) #nameSec#nameSec#nameSec#nameSec[data-wz="detail"] #wzCol.cpOpen #nsCols,
   html:not(.pvFSon) #nameSec#nameSec#nameSec#nameSec[data-wz="detail"] #wzCol.cpOpen #nsCols2:not([hidden]),
@@ -45608,7 +45608,7 @@ html #nameSec#nameSec[data-wz="detail"] .pv .pzr .pcsZ .pcsT {
    the room under the photo was shrunk to 6px (no text-direction bar here), but the "Choose language" / shirt-colour row is
    placed relative to the normal 58px room, so it slid up onto the photo. Give the same room back: the row sits exactly
    under the photo, like in Normal text. Normal text and everything else are untouched. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec[data-wz="detail"][data-stx="1"] .wzDirWrap {
     margin-bottom: 58px;
   }
@@ -45698,7 +45698,7 @@ html #nameSec#nameSec[data-wz="detail"] .pv .pth .ptn .clgBtn::after {
 /* PHONE, Instant Studio + Personalized Instant Studio, "detail" step: the Curve bar only had its phone position while OPEN.
    When it closed, the position rule dropped away, so the bar first jumped down to its old photo position and then faded.
    Now the same position holds in both states, and the bar simply tucks back into the Curve icon (to its left edge) while fading. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec[data-wz="detail"] #ncP {
     left: calc(var(--lr-x) + var(--lr-s) + 8px) !important;
     right: 8px !important;
@@ -45718,7 +45718,7 @@ html #nameSec#nameSec[data-wz="detail"] .pv .pth .ptn .clgBtn::after {
 /* PHONE, Instant Studio + Personalized Instant Studio, "detail" step:
    every left-rail option opens in the SAME spot as Colour does (up near the head, never down on the t-shirt):
    row 1 = the small button (Pick colour / Texture), row 2 = the list (colours / styles) or the Curve bar. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec[data-wz="detail"]:has(.nsR.stOpen) #nsTexBtn {
     top: var(--lr-y) !important;
   }
@@ -45734,7 +45734,7 @@ html #nameSec#nameSec[data-wz="detail"] .pv .pth .ptn .clgBtn::after {
 /* PHONE, Instant Studio + Personalized Instant Studio, "detail" step:
    Pick colour is now the 5th icon of the left rail (right under the Curve icon), icon only, always visible.
    The Colour option opens with ONLY the colours, on the same row as the Colour icon. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec#nameSec[data-wz="detail"] #nsPickBtn {
     display: flex !important;
     position: absolute !important;
@@ -45923,7 +45923,7 @@ html body #nameSec#nameSec#nameSec#nameSec[data-pmx]:not([data-pmtext]) #nsT2Btn
    Instant Design, Personalised, Trending now and the Group design keep everything exactly as it was. */
 html body #nameSec#nameSec#nameSec#nameSec[data-pmt][data-wz="detail"] .pv .pth .ptn { display: none !important; }
 html body #nameSec#nameSec#nameSec#nameSec[data-pmt][data-wz="detail"] .pv .pzr .pcsZ { grid-column: 1 / -1 !important; }
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) body #nameSec#nameSec#nameSec#nameSec[data-pmt][data-wz="detail"] .pv .pzr .pcsZ {
     left: 10px !important;
     right: 10px !important;
@@ -46112,7 +46112,7 @@ setInterval(function () {
 #nsHideMain.off { background: #fff; color: #111; border-color: #fff; }
 #nsHideMain.off svg { color: #16a34a; }
 #nameSec[data-wz="detail"] #nsHideMain { display: flex; width: 44px; height: 44px; }
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec#nameSec[data-wz="detail"] #nsHideMain {
     position: absolute !important; left: var(--lr-x) !important; right: auto !important; bottom: auto !important;
     top: calc(var(--lr-y) + 5 * (var(--lr-s) + var(--lr-gap))) !important;
@@ -46169,7 +46169,7 @@ html:not(.pvFSon) body #nsHideMain#nsHideMain#nsHideMain#nsHideMain#nsHideMain.h
   function place() {
     var sec = document.getElementById("nameSec");
     if (!sec) return;
-    var phone = window.matchMedia && window.matchMedia("(max-width: 899px)").matches,
+    var phone = window.matchMedia && window.matchMedia("(min-width: 0px)").matches,
       pk = document.getElementById("nsPickBtn"), main = sec.querySelector(".nsMain"),
       shW = document.getElementById("shW");
     /* opened from "Try now": the cross lives in the right bar, in the place of Shape / Border */
@@ -46230,7 +46230,7 @@ html:not(.pvFSon) body #nsHideMain#nsHideMain#nsHideMain#nsHideMain#nsHideMain.h
 /* Colours taken from the sticker (design) on the shirt: a 2nd colour row right under the normal colours.
    PHONE, Instant Studio + Personalized Instant Studio, "detail" step. Same look as the normal colour row. */
 #nameSec #wzCol #nsCols2 { display: none; }
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec#nameSec[data-wz="detail"] #wzCol.cpOpen #nsCols2:not([hidden]) {
     display: flex !important;
     position: absolute !important;
@@ -46263,7 +46263,7 @@ html:not(.pvFSon) body #nsHideMain#nsHideMain#nsHideMain#nsHideMain#nsHideMain.h
 <style id="color-bars-extend-css">
 /* PHONE, "detail" step, Colour open: both colour bars run all the way to the right end of the photo (no 52px gap),
    and each bar has a small label pinned at its right end. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec#nameSec[data-wz="detail"] #wzCol.cpOpen #nsCols,
   html:not(.pvFSon) #nameSec#nameSec#nameSec[data-wz="detail"] #wzCol.cpOpen #nsCols2:not([hidden]) {
     width: calc(var(--lr-w) - var(--lr-s) - var(--lr-x) - 14px) !important;
@@ -46298,7 +46298,7 @@ html:not(.pvFSon) body #nsHideMain#nsHideMain#nsHideMain#nsHideMain#nsHideMain.h
 <style id="colour-bars-up-css">
 /* PHONE, "detail" step, Colour open: both colour bars sit a little higher, in the free space above the garment,
    so they no longer cover the hoodie / t-shirt body. (Only moves them up; size and look unchanged.) */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec#nameSec[data-wz="detail"] #wzCol.cpOpen #nsCols,
   html:not(.pvFSon) #nameSec#nameSec#nameSec[data-wz="detail"] #wzCol.cpOpen #nsCols2:not([hidden]) {
     translate: 0 -40px;
@@ -46314,7 +46314,7 @@ html:not(.pvFSon) body #nsHideMain#nsHideMain#nsHideMain#nsHideMain#nsHideMain.h
 <style id="custom-colour-replace-css">
 /* PHONE, "detail" step: the Custom colour sliders no longer open above the photo. They open ON the photo, in the exact place of the two colour
    bars (All colours + Colours from sticker), which are hidden while the sliders are shown. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html:not(.pvFSon) #nameSec#nameSec#nameSec[data-wz="detail"]:has(#wzCol:not(.cpOpen)) #nsCust { display: none !important; }
   html:not(.pvFSon) #nameSec#nameSec#nameSec[data-wz="detail"]:has(#nsCust:not([hidden])) #wzCol.cpOpen #nsCols,
   html:not(.pvFSon) #nameSec#nameSec#nameSec[data-wz="detail"]:has(#nsCust:not([hidden])) #wzCol.cpOpen #nsCols2 { display: none !important; }
@@ -46366,7 +46366,7 @@ html:not(.pvFSon) body #nsHideMain#nsHideMain#nsHideMain#nsHideMain#nsHideMain.h
 /* PHONE, FULL SCREEN: shows the SAME options as the normal view: 5 icons on the left (Colour, Style, Add text, Curve, Pick colour),
    the 2 "On top" icons on the right and the 3 Text direction buttons at the bottom. The rules below are copies of the normal-view rail rules
    (same look, same flyouts, same order of priority), placed against the photo of the full screen view. */
-@media (max-width: 899px) {
+@media (min-width: 0px) {
   html.pvFSon #nameSec#nameSec#nameSec#nameSec#nameSec[data-wz="detail"] {
     --lr-x: 8px !important; --lr-y: calc(var(--fsTop, 40px) + 46px) !important; --lr-s: 34px !important;
     --lr-w: calc(100vw - 52px) !important; --lr-gap: 9px !important;
@@ -46691,7 +46691,7 @@ html.pvFSon body > [style*="pointer-events:none"][style*="z-index:2147483000"] {
 (function () {
   var sec = document.getElementById("nameSec");
   if (!sec || !window.matchMedia) return;
-  var mq = window.matchMedia("(max-width: 899px)"), el = null, last = "";
+  var mq = window.matchMedia("(min-width: 0px)"), el = null, last = "";
   function srgb2lab(r, g, b) {
     function f(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
     var R = f(r), G = f(g), B = f(b),
@@ -51370,5 +51370,18 @@ html body #nameSec#nameSec .pv .pzs .chip.on{
 }
 </style>
 <script>try{window.__czGo&&window.__czGo()}catch(e){}</script>
+
+<style id="laptop-studio-css">
+/* ===== LAPTOP (900px and wider): the editor ("detail" step) now has the SAME features as the phone.
+   The phone layout itself is untouched (it still applies below 900px); here the card is only centred and kept phone-sized so it is easy to use with a mouse. ===== */
+@media (min-width: 900px) {
+  html body #nameSec#nameSec[data-wz="detail"] .nsMain { max-width: 440px; margin-left: auto !important; margin-right: auto !important; }
+  html body #nameSec#nameSec[data-wz="detail"] #wzBar { max-width: 440px; margin-left: auto !important; margin-right: auto !important; }
+  /* the old laptop-only help text is not part of the phone version */
+  html body #nameSec#nameSec[data-wz="detail"] .tch.tchd { display: none !important; }
+  /* mouse friendly */
+  html body #nameSec#nameSec[data-wz="detail"] :is(#cpBtn, #stBtn, #nsT2Btn, #nsPickBtn, #nsTexBtn, .nsMain > #ncW, #nsHideMain, .clgBtn, .pcd, .nsDirs button) { cursor: pointer; }
+}
+</style>
 </body>
 </html>
