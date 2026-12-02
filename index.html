@@ -5362,6 +5362,68 @@
         }
       }
     </style>
+    <style id="cat-selected-highlight">
+      /* ===== Category selector: make the SELECTED category unmistakable (UI-only patch) ===== */
+      /* Unselected: normal colour, slightly smaller, plain grey ring (no gold ring, no glow) */
+      #colSec #clCats .clCat:not(.on) .ic.ph {
+        transform: scale(0.92);
+        box-shadow: 0 0 0 2px #d4d4d4 !important;
+      }
+      /* Tap hint: only a soft scale "nudge" on unselected ones, no gold rings that look like selection */
+      #clCats.hint .clCat:not(.on) .ic.ph {
+        animation: clHintScale 4.2s ease-in-out infinite !important;
+      }
+      @keyframes clHintScale {
+        0%, 34%, 100% { transform: scale(0.92); }
+        10% { transform: scale(1.02); }
+      }
+      /* Selected: full colour, bigger, thick solid gold ring + glow */
+      #colSec #clCats .clCat.on .ic.ph {
+        opacity: 1;
+        filter: none;
+        transform: scale(1.14);
+        box-shadow:
+          0 0 0 4px #fff,
+          0 0 0 8px var(--ac),
+          0 6px 18px rgba(245, 165, 36, 0.55) !important;
+      }
+      /* Check badge on the selected circle */
+      #colSec #clCats .clCat.on .ic.ph::after {
+        content: "\2713";
+        position: absolute;
+        right: 11px;
+        bottom: 11px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--ac);
+        color: #111;
+        font-size: 12px;
+        font-weight: 900;
+        line-height: 18px;
+        text-align: center;
+        box-shadow: 0 0 0 2px #fff;
+        z-index: 3;
+      }
+      /* keep the photo clipped to a circle */
+      #colSec #clCats .clCat .ic.ph {
+        overflow: hidden !important;
+        border-radius: 50% !important;
+      }
+      #colSec #clCats .clCat .ic.ph img {
+        border-radius: 50% !important;
+        clip-path: circle(50%);
+      }
+      /* Selected label: bold with a thick gold underline */
+      #colSec #clCats .clCat.on span {
+        font-weight: 900;
+        opacity: 1;
+      }
+      #colSec #clCats .clCat.on span::after {
+        width: 44px;
+        height: 4px;
+      }
+    </style>
     <style id="mp-patch">
       /* ===== patch: Style tab (Text 1-4 chips, feature bar, Selected Text popup) ===== */
       
@@ -8152,7 +8214,7 @@ html.r2-has-anime .r2sets{display:grid}
 @keyframes pzfFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes pzfBadge{0%,82%,100%{transform:scale(1)}88%{transform:scale(1.28)}93%{transform:scale(.95)}}
 </style>
-<div class="pzf" id="pzFlow" role="group" aria-label="How to get a true transparent design PNG and use it here"><div class="pzf-g"><figure class="pzf-i pzf-i1"><img src="https://stickers.customiza.in/personalize/WhatsApp%20Image%202026-11-25%20at%2013.27.34.jpeg" alt="Actress wearing a printed tee" loading="lazy" decoding="async"></figure><p class="pzf-cap">Now wear what you see on the internet</p><div class="pzf-a pzf-a1"><div class="pzf-t"><svg class="pzf-gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" role="img" aria-label="ChatGPT"><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(0 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(60 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(120 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(180 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(240 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(300 12 12)"/></svg><span class="pzf-p">Generate true transparent PNG design</span></div><i class="pzf-ar" aria-hidden="true"></i><div class="pzf-b"></div></div><figure class="pzf-i pzf-i2 pzf-gpt" role="img" aria-label="ChatGPT"><span class="pzf-gc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(0 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(60 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(120 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(180 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(240 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(300 12 12)"/></svg></span><b>ChatGPT</b></figure><div class="pzf-a pzf-a2"><div class="pzf-t"><figure class="pzf-th"><img src="https://stickers.customiza.in/assets/WhatsApp%20Image%202026-11-26%20at%2006.42.08.png" alt="True transparent design PNG" loading="lazy" decoding="async"></figure></div><i class="pzf-ar" aria-hidden="true"></i><div class="pzf-b"></div></div><button type="button" class="pzf-i pzf-i3 pzf-up" id="pzFlowUp"><svg class="pzf-ui" viewBox="0 0 60 54" aria-hidden="true"><rect x="1" y="4" width="50" height="46" rx="14" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.55)"/><rect x="15" y="11" width="22" height="32" rx="5" fill="#141414" stroke="#fff" stroke-width="2.2"/><rect x="18.5" y="14.5" width="6.5" height="11" rx="2" fill="#6366f1"/><rect x="27" y="14.5" width="6.5" height="7" rx="2" fill="#f472b6"/><rect x="18.5" y="28" width="6.5" height="11" rx="2" fill="#2dd4bf"/><rect x="27" y="24" width="6.5" height="15" rx="2" fill="#fbbf24"/><circle cx="46" cy="12" r="10" fill="#ef4444" stroke="#fff" stroke-width="2"/><path d="M46 17V8M42.2 11.6L46 7.8L49.8 11.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Upload your photo</span></button></div></div><script>(function(){var b=document.getElementById("pzFlowUp");if(!b)return;b.addEventListener("click",function(){var f=document.getElementById("pzFlow"),t=(f&&f.closest("#pzEnd"))?document.getElementById("pzEndB"):document.getElementById("pzUpB");if(t)t.click();});})();</script><script>(function(){var f=document.getElementById("pzFlow");if(!f)return;function on(v){f.classList.toggle("pzf-anim",!!v)}if(!("IntersectionObserver"in window)){on(1);return}new IntersectionObserver(function(e){on(e[e.length-1].isIntersecting)},{threshold:.25}).observe(f);})();</script>
+<div class="pzf" id="pzFlow" role="group" aria-label="How to get a true transparent design PNG and use it here"><div class="pzf-g"><figure class="pzf-i pzf-i1"><img src="https://stickers.customiza.in/assets/assets_WhatsApp%20Image%202026-12-01%20at%2001.45.17.jpeg" alt="Actress wearing a printed tee" loading="lazy" decoding="async"></figure><p class="pzf-cap">Now wear what you see on the internet</p><div class="pzf-a pzf-a1"><div class="pzf-t"><svg class="pzf-gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" role="img" aria-label="ChatGPT"><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(0 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(60 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(120 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(180 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(240 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(300 12 12)"/></svg><span class="pzf-p">Generate true transparent PNG design</span></div><i class="pzf-ar" aria-hidden="true"></i><div class="pzf-b"></div></div><figure class="pzf-i pzf-i2 pzf-gpt" role="img" aria-label="ChatGPT"><span class="pzf-gc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(0 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(60 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(120 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(180 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(240 12 12)"/><rect x="12.5" y="2.6" width="5" height="10.6" rx="2.5" transform="rotate(300 12 12)"/></svg></span><b>ChatGPT</b></figure><div class="pzf-a pzf-a2"><div class="pzf-t"><figure class="pzf-th"><img src="https://stickers.customiza.in/assets/WhatsApp%20Image%202026-11-26%20at%2006.42.08.png" alt="True transparent design PNG" loading="lazy" decoding="async"></figure></div><i class="pzf-ar" aria-hidden="true"></i><div class="pzf-b"></div></div><button type="button" class="pzf-i pzf-i3 pzf-up" id="pzFlowUp"><svg class="pzf-ui" viewBox="0 0 60 54" aria-hidden="true"><rect x="1" y="4" width="50" height="46" rx="14" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.55)"/><rect x="15" y="11" width="22" height="32" rx="5" fill="#141414" stroke="#fff" stroke-width="2.2"/><rect x="18.5" y="14.5" width="6.5" height="11" rx="2" fill="#6366f1"/><rect x="27" y="14.5" width="6.5" height="7" rx="2" fill="#f472b6"/><rect x="18.5" y="28" width="6.5" height="11" rx="2" fill="#2dd4bf"/><rect x="27" y="24" width="6.5" height="15" rx="2" fill="#fbbf24"/><circle cx="46" cy="12" r="10" fill="#ef4444" stroke="#fff" stroke-width="2"/><path d="M46 17V8M42.2 11.6L46 7.8L49.8 11.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Upload your photo</span></button></div></div><script>(function(){var b=document.getElementById("pzFlowUp");if(!b)return;b.addEventListener("click",function(){var f=document.getElementById("pzFlow"),t=(f&&f.closest("#pzEnd"))?document.getElementById("pzEndB"):document.getElementById("pzUpB");if(t)t.click();});})();</script><script>(function(){var f=document.getElementById("pzFlow");if(!f)return;function on(v){f.classList.toggle("pzf-anim",!!v)}if(!("IntersectionObserver"in window)){on(1);return}new IntersectionObserver(function(e){on(e[e.length-1].isIntersecting)},{threshold:.25}).observe(f);})();</script>
 
         </div>
         <div class="pzEndT" id="pzEndT" aria-hidden="true"></div>
