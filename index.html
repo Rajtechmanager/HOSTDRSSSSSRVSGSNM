@@ -49322,6 +49322,15 @@ html.pvFSon body > [style*="pointer-events:none"][style*="z-index:2147483000"] {
       bg.width = Math.round(fw * dpr); bg.height = Math.round(pvH * dpr);
       var bc = bg.getContext("2d"), iw2 = fw * 1.05 / SHIRT_FRAC, ih2 = iw2 * sh0 / sw0,
         oy = ih2 > pvH ? -Math.min(CROP_TOP * ih2, ih2 - pvH) : (pvH - ih2) / 2;
+      if (ST.grp) { /* GROUP only: scale the shirt with the (bigger) design so the design sits on the chest exactly like the original framing */
+        var cwO = Math.min(availW * DESIGN_FRAC, availH / T), fwO = Math.min(availW, Math.min(availW * DESIGN_FRAC, availH / Tsq) / DESIGN_FRAC),
+          iwO = fwO * 1.05 / SHIRT_FRAC, ihO = iwO * sh0 / sw0,
+          oyO = ihO > pvH ? -Math.min(CROP_TOP * ihO, ihO - pvH) : (pvH - ihO) / 2,
+          pyc = (pvH / 2 - oyO) / ihO; /* photo height fraction under the design centre */
+        iw2 = cw * iwO / cwO; ih2 = iw2 * sh0 / sw0;
+        oy = pvH / 2 - pyc * ih2;
+        if (ih2 >= pvH) oy = Math.max(pvH - ih2, Math.min(0, oy));
+      }
       bc.fillStyle = wh ? "#eeeeee" : "#141418"; bc.fillRect(0, 0, bg.width, bg.height);
       bc.imageSmoothingQuality = "high";
       bc.drawImage(src, 0, 0, sw0, sh0, (fw - iw2) / 2 * dpr, oy * dpr, iw2 * dpr, ih2 * dpr);
