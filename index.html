@@ -45646,7 +45646,8 @@ setInterval(function () {
     "@keyframes tcTap{0%,100%{transform:translate(-14px,-6px) scale(1)}50%{transform:translate(-14px,-2px) scale(.82)}}" +
     "@keyframes tcRing{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(2)}}";
   document.head.appendChild(css);
-  var box, F, R, L, T = [], tick = 0, rg = 0, live = false, mode = "rm";
+  var box, F, R, L, T = [], tick = 0, rg = 0, live = false, mode = "rm", t0 = 0,
+    HOLD = 2300; /* "Tap to remove" tip: it fades in at 0.3 s and is then guaranteed 2 s on screen; touches in this time do not cancel it */
   function btn() { return document.getElementById("nsHideMain"); }
   function pos() {
     var b = btn(); if (!b || !box) return;
@@ -45669,7 +45670,7 @@ setInterval(function () {
     var a = window.__nsHideMain; if (!a || pzNoText()) return;
     if (live) { if (m === "tick" && mode === "tick") ring(); return; }
     mode = m === "tick" ? "tick" : "rm";
-    live = true;
+    live = true; t0 = Date.now();
     /* the name the customer typed (the page keeps it in the text box) */
     var nm = ((document.getElementById("nmIn") || {}).value || "").split("\u200B").join("").trim();
     if (nm.length > 14) nm = nm.slice(0, 14) + "\u2026";
@@ -45708,6 +45709,7 @@ setInterval(function () {
   ["pointerdown", "touchstart"].forEach(function (n) {
     document.addEventListener(n, function (e) {
       if (!live) return;
+      if (mode === "rm" && Date.now() - t0 < HOLD) return; /* first 2 s of the tip are compulsory: an early tap must not skip it */
       if (mode === "tick" && e.target && e.target.closest && e.target.closest(GUARD)) return; /* the same tools tapped again */
       stop();
     }, true);
