@@ -6781,6 +6781,7 @@ html.r2-has-anime .r2sets{display:grid}
         <div class="clTop dsHead">
           <div class="clEy">Collections</div>
           <h2 class="clH">Design Studio</h2>
+          <div class="clSale" role="note" aria-label="Sale: everything under 999 rupees"><b class="clSaleB">SALE</b><span class="clSaleT">Everything under <em>&#8377;999</em></span><span class="clSaleF" aria-hidden="true">&#128293;</span></div>
           <p class="clTag">
             <span>CREATE IT. STYLE IT.</span> <span>MAKE IT YOURS.</span>
           </p>
@@ -49752,6 +49753,21 @@ html.pvFSon body > [style*="pointer-events:none"][style*="z-index:2147483000"] {
   sync(); setTimeout(sync, 400); setTimeout(sync, 1500);
 })();
 </script>
+<style id="cl-sale-css">
+/* Design Studio heading: animated "SALE - Everything under 999" strip */
+#colSec .clSale{position:relative;display:flex;width:max-content;max-width:100%;align-items:center;gap:8px;margin:10px auto 2px;padding:4px 14px 4px 4px;border-radius:99px;background:#111;color:#fff;overflow:hidden;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1;box-shadow:0 4px 14px rgba(245,2,2,.22);animation:clSaleFloat 3.2s ease-in-out infinite}
+#colSec .clSale::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:clSaleShine 3.2s ease-in-out infinite;pointer-events:none}
+#colSec .clSaleB{display:inline-block;padding:6px 10px;border-radius:99px;background:linear-gradient(90deg,#c026d3,#f50202);color:#fff;font-weight:900;letter-spacing:.12em;animation:clSalePulse 1.6s ease-in-out infinite}
+#colSec .clSaleT em{font-style:normal;font-weight:900;color:#ffd24a;font-size:1.12em;letter-spacing:.04em;display:inline-block;animation:clSalePop 1.6s ease-in-out infinite}
+#colSec .clSaleF{display:inline-block;font-size:14px;transform-origin:50% 90%;animation:clSaleFlame 1s ease-in-out infinite alternate}
+@keyframes clSaleShine{0%,55%{left:-40%}100%{left:130%}}
+@keyframes clSalePulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,2,2,.55)}50%{transform:scale(1.07);box-shadow:0 0 0 6px rgba(245,2,2,0)}}
+@keyframes clSalePop{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes clSaleFlame{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.18)}}
+@keyframes clSaleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media(max-width:380px){#colSec .clSale{font-size:11px;gap:6px;padding-right:11px}}
+@media(prefers-reduced-motion:reduce){#colSec .clSale,#colSec .clSale::after,#colSec .clSaleB,#colSec .clSaleT em,#colSec .clSaleF{animation:none}}
+</style>
 <style id="pms-lp-css">
 /* Photo Magic Studio only: tiny "Live preview" note under the dots */
 #pmSec .pms-lp{display:flex;align-items:center;justify-content:center;gap:5px;margin:6px 0 0;font:700 10px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#8a8a8a)}
