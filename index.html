@@ -6874,6 +6874,9 @@ html.r2-has-anime .r2sets{display:grid}
 #pmSec .pmBand{display:block;box-sizing:border-box;margin:-30px -4vw 22px;padding:0;background:#fff;border:0;border-radius:0;box-shadow:none;overflow:hidden}
 #pmSec .pmBand[hidden]{display:none}
 #pmSec .pmBand img{display:block;width:100%;max-width:720px;height:auto;margin:0 auto;border:0;border-radius:0;box-shadow:none;background:#fff}
+/* LAPTOP ONLY (761px and wider): the banner was pushed to the left (a later rule set its width to 960px but its side margins stayed at -4vw) and the tall photo
+   was far bigger than the screen. It is now a full-width white band like on the phone, with the photo centred and never taller than the screen. */
+@media (min-width:761px){#pmSec .pmBand{max-width:none;width:auto;margin-left:-4vw;margin-right:-4vw}#pmSec .pmBand img{width:auto;max-width:100%;max-height:min(80vh,760px);object-fit:contain;margin:0 auto}}
 #pmSec .pms-hd{display:flex;align-items:center;justify-content:center;gap:8px}
 #pmSec .pms-h{margin:0;font:400 clamp(22px,6vw,30px)/1.1 Impact,"Arial Narrow",sans-serif;text-transform:uppercase;color:var(--fg,#fff)}
 #pmSec .pms-h em{font-style:normal;background:linear-gradient(90deg,#c026d3,#f50202 60%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
