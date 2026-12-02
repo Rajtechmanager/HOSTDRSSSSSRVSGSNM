@@ -51034,5 +51034,20 @@ html body #nameSec#nameSec .pv .pzs .chip.on{
 
 #authM button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 </style>
+<style id="hdr-sticky-phone-css">
+/* PHONE ONLY: the top bar (logo, Cart, My orders, Help, Log in) now stays on the top of the screen while the page is scrolled,
+   exactly like it already does on a laptop. It is not used while the studio editor (#nameSec) is open, so the studio keeps working as before. */
+@media (max-width: 760px) {
+  html body:not(:has(#nameSec:not([hidden]))) header {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 8;
+  }
+  /* links / scrollIntoView that bring a section to the top stop just under the bar instead of behind it */
+  html:not(:has(#nameSec:not([hidden]))) {
+    scroll-padding-top: var(--lapHdrH, 52px);
+  }
+}
+</style>
 </body>
 </html>
