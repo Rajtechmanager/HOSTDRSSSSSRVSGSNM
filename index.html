@@ -40688,9 +40688,8 @@ html.r2-has-anime .r2sets{display:grid}
               })
               .join("");
           }
-          ov.querySelector('.mpRT[data-k="s"]').innerHTML = tiles(
-            seq.concat(seq),
-          );
+          var rt0 = ov.querySelector('.mpRT[data-k="s"]');
+          if (rt0) rt0.innerHTML = tiles(seq.concat(seq)); /* the old picture strip no longer exists in the 3-card popup */
           fillRail();
         }
         /* Instant Design rail: show the designs uploaded in the Designs section (same list as the design wheel). The 3 old built-in images stay only as a fallback until the designs have loaded. */
