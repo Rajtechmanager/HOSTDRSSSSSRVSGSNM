@@ -116,6 +116,23 @@
       }catch(e){}});
     }catch(e){}})();
     </script>
+    <style id="cz-gate-css">
+      /* FIRST-PAINT GATE: the page's styles are spread over the whole 2 MB file, so a first visit / reload used to show the top of the page half-styled
+         (dark bar, logo out of place, buttons on a second row) for about a second and then jump into place. The page now stays hidden for that moment
+         and is shown in one go, already in its final layout. It is revealed at the end of the page, or after 3 seconds at the latest. */
+      html:not(.cz-go) { background: #fff; }
+      html:not(.cz-go) body { visibility: hidden !important; }
+    </style>
+    <noscript><style>html:not(.cz-go) body { visibility: visible !important; }</style></noscript>
+    <script id="cz-gate-js">
+      (function () {
+        var r = document.documentElement;
+        function go() { r.classList.add("cz-go"); }
+        window.__czGo = go;
+        document.addEventListener("DOMContentLoaded", go);
+        setTimeout(go, 3000);
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <title>Customiza.in</title>
@@ -17078,10 +17095,10 @@ html.r2-has-anime .r2sets{display:grid}
           over: '<svg viewBox="0 0 64 64"><path fill="#161616" d="M21 10L5 18 1 36l12 3 3-8v26h32V31l3 8 12-3-4-18-16-8c-1 4-5 7-11 7s-10-3-11-7z"/></svg>',
         };
         var CIMG = {
-            tee: "https://stickers.customiza.in/assets/i-b49742e638.webp",
-            over: "https://stickers.customiza.in/assets/i-03b75a1d5f.webp",
-            terry: "https://stickers.customiza.in/assets/i-de0f26157a.webp",
-            hoodie: "https://stickers.customiza.in/assets/i-2fc0210ea8.webp",
+            tee: "https://stickers.customiza.in/assets/file_000000008dcc8211a75a7101bf0e70b6.png",
+            over: "https://stickers.customiza.in/assets/file_000000003070821189498e90d85179be.png",
+            terry: "https://stickers.customiza.in/assets/file_000000003070821189498e90d85179be.png",
+            hoodie: "https://stickers.customiza.in/assets/file_0000000039f8821189a66b23397d24ae.png",
           },
           CATS = [
             ["tee", "T-Shirts"],
@@ -51349,5 +51366,6 @@ html body #nameSec#nameSec .pv .pzs .chip.on{
   }
 }
 </style>
+<script>try{window.__czGo&&window.__czGo()}catch(e){}</script>
 </body>
 </html>
