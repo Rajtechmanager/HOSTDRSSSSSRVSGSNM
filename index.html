@@ -42473,9 +42473,17 @@ html.r2-has-anime .r2sets{display:grid}
     </style>
     <script id="sw-register">
       /* repeat visits open fast: saves the site in the browser (needs sw.js next to index.html) */
+      /* FIX (page reloading by itself on the first visit): the only thing in this site that can make a page restart on a FIRST visit only is the
+         service worker (it installs, takes over, and the browser / sw.js restarts the page). It is no longer registered, and any copy that an
+         earlier visit installed is removed together with its saved files. Nothing else in the page reloads. */
       if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("sw.js").catch(function () {});
+          try {
+            navigator.serviceWorker.getRegistrations().then(function (rs) {
+              rs.forEach(function (r) { try { r.unregister(); } catch (e) {} });
+            }).catch(function () {});
+            if (window.caches && caches.keys) caches.keys().then(function (ks) { ks.forEach(function (k) { try { caches.delete(k); } catch (e) {} }); }).catch(function () {});
+          } catch (e) {}
         });
       }
     </script>
