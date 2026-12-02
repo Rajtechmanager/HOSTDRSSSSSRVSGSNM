@@ -50127,6 +50127,9 @@ html body #nameSec#nameSec .pv .pzs .chip.on{
     { n: "shape",
       on: function () { var o = $("pmShape"); return !!(o && o.classList.contains("on") && $("psBack")); },
       back: function () { return click($("psBack")); } },
+    { n: "pmgrp",
+      on: function () { var o = $("pmGrp"); return !!(o && o.querySelector(".pg-bk")); },
+      back: function () { var o = $("pmGrp"); return click(o && o.querySelector(".pg-bk")); } },
     { n: "upload",
       on: function () { var o = $("pmUp"); return !!(o && o.classList.contains("on") && o.querySelector(".pmu-x")); },
       back: function () { var o = $("pmUp"); return click(o && o.querySelector(".pmu-x")); } },
@@ -50219,10 +50222,30 @@ html body #nameSec#nameSec .pv .pzs .chip.on{
     if (w === "langs") return ed + (auto ? 0 : 1);
     return base;
   }
+  /* PHOTO BOOTH (Eye / Single / Group): every screen has its OWN level, in the order the customer walks through them, so phone Back
+     goes exactly one screen back each time, all the way home:
+     Eye/Single: upload sheet 1 > Shape & border 2 > What do you want? 3 > editor 4 > (language page 5)
+     Group:      upload sheet 1 > photos 2 > two answers 3 > Shape & border 4 > What do you want? 5 > editor 6 > (language page 7) */
+  function pmBooth() { var s = $("nameSec"); return !!(W.__pm && (($("pmUp") && $("pmUp").classList.contains("on")) || $("pmGrp") || ($("pmShape") && $("pmShape").classList.contains("on")) || (s && !s.hidden && s.hasAttribute("data-pz")))); }
+  function pmBase() {
+    var s = $("nameSec"), grp = W.__pm && W.__pm.type === "group", SL = grp ? 4 : 2, sh = $("pmShape"), g = $("pmGrp"), u = $("pmUp");
+    if (sh && sh.classList.contains("on")) return SL;
+    if (g && g.querySelector(".pg-bk")) return g.querySelector("#pgSong") ? 3 : 2;
+    var w = (s && s.dataset && s.dataset.wz) || "";
+    if (u && u.classList.contains("on") && (!w || w === "design" || w === "name")) return 1;
+    if (s && !s.hidden) {
+      if (w === "text" || w === "cat") return SL + 1;
+      if (w === "detail") return SL + 2;
+      if (w === "langs") return SL + 2 + (s.hasAttribute("data-auto") ? 0 : 1);
+    }
+    return 1;
+  }
   function target() {
     if (!topLayer()) return 0;
-    var n = wzLevel();
+    var pmb = pmBooth();
+    var n = pmb ? pmBase() : wzLevel();
     for (var i = 0; i < LAYERS.length; i++) {
+      if (pmb && (LAYERS[i].n === "upload" || LAYERS[i].n === "shape" || LAYERS[i].n === "pmgrp")) continue;
       if (LAYERS[i].n === "step" || LAYERS[i].n === "studio") continue;
       try { if (LAYERS[i].on()) n++; } catch (e) {}
     }
