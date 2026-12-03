@@ -41582,6 +41582,33 @@ html.r2-has-anime .r2sets{display:grid}
         }
         window.__pzShowFlow = showFlow; /* also used by the two-card page after its smooth scroll */
         btn.onclick = function () {
+          /* Popup card "Design PNG Studio": take the person to the SAME "Design PNG Studio" block at the bottom of the page
+             (upload button -> What do you want? -> front / back preview), not to the Instant Design editor. */
+          var peG = document.getElementById("pzEnd");
+          try {
+            if (peG && !peG.hidden && !peG.hasAttribute("data-pzoff") && getComputedStyle(peG).display !== "none") {
+              var goEnd = function () {
+                var hd = document.querySelector("header"),
+                  hOff = 0;
+                try {
+                  if (hd && /sticky|fixed/.test(getComputedStyle(hd).position)) hOff = hd.offsetHeight;
+                } catch (e) {}
+                var yy = peG.getBoundingClientRect().top + (window.pageYOffset || 0) - hOff;
+                try {
+                  window.scrollTo({ top: Math.max(0, yy), behavior: "instant" });
+                } catch (e) {
+                  window.scrollTo(0, Math.max(0, yy));
+                }
+              };
+              var xB = document.getElementById("mpX");
+              if (xB) xB.click(); /* close the popup */
+              goEnd();
+              requestAnimationFrame(goEnd);
+              setTimeout(goEnd, 120);
+              setTimeout(goEnd, 300);
+              return;
+            }
+          } catch (e) {}
           if (typeof mpI.onclick === "function") mpI.onclick();
           on();
           toSec(); /* the studio now sits at the bottom place: go there (not the top) */
