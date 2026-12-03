@@ -7011,7 +7011,7 @@ html.r2-has-anime .r2sets{display:grid}
   function sync() {
     var studioOpen = !!(ns && ns.dataset && ns.dataset.pz && !ns.hidden) && !window.__pmHold;
     sec.hidden = !items.length || !!(col && col.hidden); /* stays on the page while any studio is open (nothing disappears when scrolling) */
-    if (sec.hidden && !studioOpen && window.__pm && !(ns && !ns.hidden)) clearPm();
+    if (sec.hidden && !studioOpen && window.__pm && !(ns && !ns.hidden) && !/^(acct)$/.test(document.body.dataset.view || "")) clearPm(); /* going to the Cart / My orders hides the studio for a moment: that must NOT end the Photo Magic session */
   }
   [col, pe, ns].forEach(function (n) { if (n) new MutationObserver(sync).observe(n, { attributes: true, attributeFilter: ["hidden", "data-pz", "data-pzoff"] }); });
 
