@@ -41603,19 +41603,29 @@ html.r2-has-anime .r2sets{display:grid}
               window.scrollTo(0, Math.max(0, yy));
             }
           }
-          var target = shown(peG) ? peG : sec.dataset.pz && !sec.hidden ? sec : null;
-          if (target) {
-            var run = function () { goTo(target); };
+          if (shown(peG)) {
+            /* fresh page: the bottom Design PNG Studio block is on screen - just go to it (same as scrolling down) */
+            var run = function () { goTo(peG); };
             run();
             requestAnimationFrame(run);
             setTimeout(run, 120);
             setTimeout(run, 300);
           } else {
-            /* the bottom block is not on screen: press its own upload button (exactly what the bottom block does) */
-            var eb = document.getElementById("pzEndB");
-            if (eb) eb.click();
+            /* a studio session (e.g. Photo Magic) is already open: start a clean Design PNG Studio, exactly what the bottom block's
+               button does (no Instant Design / text editor), and show it */
+            window.__pmShirt = null;
+            window.__pmGrp = null;
+            try {
+              if (window.__pzOn) window.__pzOn();
+            } catch (e) {}
+            var run2 = function () { goTo(sec); };
+            run2();
+            requestAnimationFrame(run2);
+            setTimeout(run2, 120);
+            setTimeout(run2, 300);
           }
         };
+
         window.__pzOn = function () {
           on();
         }; /* bottom block + Trending "Try now": studio goes to the bottom place (unchanged) */
